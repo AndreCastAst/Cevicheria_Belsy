@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+
+<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Login - RestaurantOS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-surface": "#2c3134",
+                        "on-secondary-container": "#006f66",
+                        "error": "#ba1a1a",
+                        "on-error": "#ffffff",
+                        "surface-container-highest": "#dfe3e7",
+                        "tertiary-fixed-dim": "#ffb599",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "primary-container": "#1e40af",
+                        "primary": "#00288e",
+                        "outline-variant": "#c4c5d5",
+                        "surface-container-low": "#f0f4f8",
+                        "on-primary-fixed-variant": "#173bab",
+                        "on-tertiary-fixed": "#370e00",
+                        "primary-fixed": "#dde1ff",
+                        "on-primary-fixed": "#001453",
+                        "on-surface": "#171c1f",
+                        "on-secondary-fixed-variant": "#005049",
+                        "on-primary": "#ffffff",
+                        "secondary": "#006a61",
+                        "on-background": "#171c1f",
+                        "tertiary-container": "#872d00",
+                        "surface-dim": "#d6dade",
+                        "surface-container": "#eaeef2",
+                        "on-surface-variant": "#444653",
+                        "surface": "#f6fafe",
+                        "inverse-primary": "#b8c4ff",
+                        "surface-container-high": "#e4e9ed",
+                        "background": "#f6fafe",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-variant": "#dfe3e7",
+                        "on-secondary-fixed": "#00201d",
+                        "secondary-fixed-dim": "#6bd8cb",
+                        "surface-bright": "#f6fafe",
+                        "on-tertiary-container": "#ffa582",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed": "#ffdbce",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed": "#89f5e7",
+                        "on-tertiary-fixed-variant": "#7f2b00",
+                        "secondary-container": "#86f2e4",
+                        "outline": "#757684",
+                        "surface-tint": "#3755c3",
+                        "inverse-on-surface": "#edf1f5",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "tertiary": "#611e00",
+                        "on-primary-container": "#a8b8ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "touch-target-min": "48px",
+                        "container-max-width": "1280px",
+                        "margin": "32px",
+                        "unit": "8px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-primary-container min-h-screen flex items-center justify-center p-gutter relative overflow-hidden text-on-surface">
+<!-- Subtle Marine Background Texture / Pattern mapping -->
+<div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.1) 2px, transparent 2px); background-size: 32px 32px;"></div>
+<div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-primary blur-[120px] pointer-events-none"></div>
+<div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-surface-tint blur-[100px] pointer-events-none opacity-50"></div>
+<!-- Login Card -->
+<main class="w-full max-w-[480px] bg-surface-container-lowest rounded-xl shadow-lg relative z-10 flex flex-col p-margin gap-gutter">
+<!-- Header -->
+<header class="flex flex-col items-center text-center gap-unit">
+<div class="flex items-center justify-center gap-unit mb-2">
+<span class="material-symbols-outlined text-primary text-[40px]" data-weight="fill" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+<h1 class="font-display-lg text-display-lg text-primary">Cevicheria Belsy</h1>
+</div>
+</header>
+<!-- Form -->
+<form class="flex flex-col gap-6 w-full mt-4">
+<!-- Error Zone -->
+<div class="bg-error-container p-4 rounded-lg flex items-start gap-3 border border-error">
+<span class="material-symbols-outlined text-error mt-0.5">error</span>
+<p class="font-body-md text-body-md text-on-error-container">
+                    Usuario o contraseña incorrectas.
+                </p>
+</div>
+<!-- Input Group: Usuario -->
+<div class="flex flex-col gap-2">
+<label class="font-label-lg text-label-lg text-on-surface" for="usuario">Usuario</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-4 text-outline pointer-events-none">person</span>
+<input class="w-full min-h-[56px] pl-12 pr-4 bg-surface-container border border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow" id="usuario" name="usuario" placeholder="Ingresa tu usuario" type="text"/>
+</div>
+</div>
+<!-- Input Group: Contraseña -->
+<div class="flex flex-col gap-2">
+<label class="font-label-lg text-label-lg text-on-surface" for="password">Contraseña</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-4 text-outline pointer-events-none">lock</span>
+<input class="w-full min-h-[56px] pl-12 pr-12 bg-surface-container border border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow" id="password" name="password" placeholder="Ingresa tu contraseña" type="password"/>
+<button aria-label="Mostrar contraseña" class="absolute right-4 text-outline hover:text-on-surface focus:outline-none flex items-center justify-center p-2 rounded-full hover:bg-surface-variant transition-colors" type="button">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</div>
+</div>
+<!-- Submit Button -->
+<!-- Using tertiary palette to approximate the requested orange emphasis while staying strictly within the design system tokens -->
+<button class="w-full min-h-[56px] mt-2 bg-tertiary-container hover:bg-tertiary text-on-tertiary-container hover:text-on-tertiary rounded-lg font-headline-md text-headline-md shadow-sm flex items-center justify-center transition-colors" type="submit">
+                Ingresar
+            </button>
+</form>
+<!-- Footer Note -->
+<footer class="mt-4 pt-4 border-t border-surface-variant text-center">
+<p class="font-label-md text-label-md text-outline">
+                La sesión expirará automáticamente tras 30 minutos de inactividad.
+            </p>
+</footer>
+</main>
+</body></html>                          
