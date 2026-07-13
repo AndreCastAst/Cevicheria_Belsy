@@ -85,6 +85,13 @@ export async function forceReleaseTable(req: Request, res: Response): Promise<vo
         where: { id: tableId },
         data: { status: 'FREE' },
       });
+      // Si esta mesa era el "ancla" de una fusión, liberar también las mesas
+      // fusionadas en ella (mismo comportamiento que el pago normal, ver
+      // Had-01_cobro-mesas.controller.ts releaseTable).
+      await tx.diningTable.updateMany({
+        where: { mergedIntoId: tableId },
+        data: { status: 'FREE', mergedIntoId: null },
+      });
 
       return created;
     });
@@ -98,6 +105,12 @@ export async function forceReleaseTable(req: Request, res: Response): Promise<vo
       lostAmount,
       releasedAt:  incident.createdAt,
     });
+    // Refrescar en tiempo real el panel de cocina y el monitor de entregas del
+    // mesero: los pedidos cancelados por esta liberación forzosa no deben
+    // seguir apareciendo como pendientes (Detalles.txt: "se puede cancelar
+    // mesa aun teniendo pedidos en pendiente en el panel de cocinero").
+    getIo().to('kitchen').emit('orders:updated');
+    getIo().to('waiters').emit('orders:updated');
 
     res.status(201).json({
       incident: {
@@ -215,6 +228,11 @@ export async function forceReleaseItem(req: Request, res: Response): Promise<voi
             where: { id: tableId },
             data: { status: 'FREE' },
           });
+          // Ídem forceReleaseTable: liberar también las mesas fusionadas en esta.
+          await tx.diningTable.updateMany({
+            where: { mergedIntoId: tableId },
+            data: { status: 'FREE', mergedIntoId: null },
+          });
           tableActuallyFreed = true;
         }
       }
@@ -235,6 +253,9 @@ export async function forceReleaseItem(req: Request, res: Response): Promise<voi
       tableFreed:   tableActuallyFreed,
       releasedAt:   incident.incident.createdAt,
     });
+    // Refrescar cocina/entregas en tiempo real (ver forceReleaseTable arriba).
+    getIo().to('kitchen').emit('orders:updated');
+    getIo().to('waiters').emit('orders:updated');
 
     res.status(201).json({
       incident: {

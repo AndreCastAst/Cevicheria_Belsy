@@ -11,8 +11,11 @@
   var logoutBtn      = document.getElementById('logoutBtn');
   var statTotal      = document.getElementById('statTotalAmount');
   var statCount      = document.getElementById('statTotalPayments');
+  var statLosses     = document.getElementById('statTotalLosses');
   var statAvg        = document.getElementById('statAvgPayment');
   var tableBody      = document.getElementById('paymentsTableBody');
+
+  var METHOD_LABEL = { CASH: 'Efectivo', QR: 'QR / Yape', YAPE: 'Yape' };
 
   // ── Auth helper ───────────────────────────────────────────────────────────────
 
@@ -75,32 +78,74 @@
   // ── Render ────────────────────────────────────────────────────────────────────
 
   function renderEmpty(msg) {
-    tableBody.innerHTML = '<tr><td class="px-6 py-4 text-on-surface-variant" colspan="4">' + escHtml(msg) + '</td></tr>';
+    tableBody.innerHTML = '<tr><td class="px-6 py-4 text-on-surface-variant" colspan="9">' + escHtml(msg) + '</td></tr>';
     statTotal.textContent = '—';
     statCount.textContent = '—';
+    statLosses.textContent = '—';
     statAvg.textContent   = '—';
+  }
+
+  function downloadReceipt(paymentId) {
+    fetch(API_BASE + '/payments/receipt/' + paymentId, {
+      headers: { Authorization: 'Bearer ' + getToken() },
+    }).then(function (r) {
+      if (!r.ok) throw new Error('Comprobante no encontrado');
+      return r.blob();
+    }).then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'comprobante-' + paymentId + '.pdf';
+      a.click();
+      URL.revokeObjectURL(url);
+    }).catch(function (err) { CB.alert(err.message || 'No se pudo descargar el comprobante'); });
   }
 
   function renderPayments(data) {
     statTotal.textContent = formatMoney(data.totalAmount);
     statCount.textContent = data.totalPayments;
+    statLosses.textContent = formatMoney(data.totalLosses);
     var avg = data.totalPayments > 0 ? data.totalAmount / data.totalPayments : 0;
     statAvg.textContent = formatMoney(avg);
 
-    if (!data.payments || data.payments.length === 0) {
-      tableBody.innerHTML = '<tr><td class="px-6 py-4 text-on-surface-variant" colspan="4">No hay pagos en el período seleccionado.</td></tr>';
+    if (!data.records || data.records.length === 0) {
+      tableBody.innerHTML = '<tr><td class="px-6 py-4 text-on-surface-variant" colspan="9">No hay pagos ni pérdidas en el período seleccionado.</td></tr>';
       return;
     }
 
-    tableBody.innerHTML = data.payments.map(function (p) {
-      var mesa = p.isTakeaway ? 'Para llevar' : 'Mesa ' + (p.tableNumber || '?');
+    tableBody.innerHTML = data.records.map(function (r) {
+      var isLoss = r.type === 'LOSS';
+      var mesa = r.isTakeaway ? 'Para llevar' : 'Mesa ' + (r.tableNumber || '?');
+      var tipoTag = isLoss
+        ? '<span class="px-2 py-1 rounded-full text-xs font-bold uppercase bg-error-container text-on-error-container">Pérdida</span>'
+        : '<span class="px-2 py-1 rounded-full text-xs font-bold uppercase bg-secondary-container text-on-secondary-container">Pago</span>';
+      var comprobante = isLoss
+        ? (r.reason ? escHtml(r.reason) : '—')
+        : escHtml((r.documentType || '—') + (r.documentNumber ? ' ' + r.documentNumber : ''));
+      var metodo = isLoss ? '—' : escHtml(METHOD_LABEL[r.method] || r.method || '—');
+      var vuelto = isLoss ? '—' : escHtml(formatMoney(r.changeAmount));
+      var montoClass = isLoss ? 'text-error' : '';
+      var pdfBtn = (!isLoss)
+        ? '<button type="button" class="download-receipt-btn text-primary hover:underline text-label-md" data-payment-id="' + escHtml(r.id) + '">Ver comprobante</button>'
+        : '—';
       return '<tr>' +
+        '<td class="px-6 py-4">' + tipoTag + '</td>' +
         '<td class="px-6 py-4">' + escHtml(mesa) + '</td>' +
-        '<td class="px-6 py-4">' + escHtml(formatDate(p.createdAt)) + '</td>' +
-        '<td class="px-6 py-4">' + escHtml(formatTime(p.createdAt)) + '</td>' +
-        '<td class="px-6 py-4 font-label-lg">' + escHtml(formatMoney(p.amount)) + '</td>' +
+        '<td class="px-6 py-4">' + escHtml(formatDate(r.createdAt)) + '</td>' +
+        '<td class="px-6 py-4">' + escHtml(formatTime(r.createdAt)) + '</td>' +
+        '<td class="px-6 py-4">' + metodo + '</td>' +
+        '<td class="px-6 py-4">' + comprobante + '</td>' +
+        '<td class="px-6 py-4">' + vuelto + '</td>' +
+        '<td class="px-6 py-4 font-label-lg ' + montoClass + '">' + escHtml(formatMoney(r.amount)) + '</td>' +
+        '<td class="px-6 py-4">' + pdfBtn + '</td>' +
         '</tr>';
     }).join('');
+
+    tableBody.querySelectorAll('.download-receipt-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        downloadReceipt(btn.getAttribute('data-payment-id'));
+      });
+    });
   }
 
   // ── Search ────────────────────────────────────────────────────────────────────
@@ -168,6 +213,20 @@
   resetBtn.addEventListener('click', reset);
   exportBtn.addEventListener('click', exportExcel);
   if (logoutBtn) logoutBtn.addEventListener('click', function () { CB.logout(); });
+
+  // Las pérdidas por cancelación de cobro (Had-09) se registran aquí mismo;
+  // refrescar en tiempo real cuando ocurren.
+  if (CB.socket) {
+    CB.socket.on('incident:table_released', function () {
+      if (startDateInput.value && endDateInput.value) search();
+    });
+    CB.socket.on('incident:item_released', function () {
+      if (startDateInput.value && endDateInput.value) search();
+    });
+    CB.onReconnect(function () {
+      if (startDateInput.value && endDateInput.value) search();
+    });
+  }
 
   // ── Boot: load today's payments on open ───────────────────────────────────────
   var today = todayISO();

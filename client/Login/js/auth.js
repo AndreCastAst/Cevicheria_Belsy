@@ -307,13 +307,7 @@ CB.checkSessionTimeout = function () {
     CB.logout();
     return true;
   }
-  var elapsedMin = (Date.now() - s.lastActivity) / 60000;
-  if (elapsedMin >= CB.CONFIG.SESSION_TIMEOUT_MIN) {
-    CB.debug('Sesión expirada por inactividad (' + elapsedMin.toFixed(1) + ' min)');
-    alert('Tu sesión ha expirado por inactividad. Vuelve a iniciar sesión.');
-    CB.logout();
-    return true;
-  }
+  // Cierre de sesión por inactividad deshabilitado (se conserva solo la validación del token).
   return false;
 };
 
@@ -325,9 +319,6 @@ CB.protectPage = function (rolesPermitidos) {
     window.location.href = prefix;
     return false;
   }
-  ['click','keydown','mousemove','scroll'].forEach(function (ev) {
-    document.addEventListener(ev, CB.touchActivity, { passive: true });
-  });
   setInterval(CB.checkSessionTimeout, 60000);
   return true;
 };

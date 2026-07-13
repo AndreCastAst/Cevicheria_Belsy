@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Recuperar Contraseña - RestaurantOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="../css/estilos.css" rel="stylesheet">
+  <script src="../js/tailwind-config.js"></script>
+</head>
+<body class="bg-primary-container min-h-screen flex items-center justify-center p-gutter relative overflow-hidden text-on-surface">
+  <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.1) 2px, transparent 2px); background-size: 32px 32px;"></div>
+  <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-primary blur-[120px] pointer-events-none"></div>
+  <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-surface-tint blur-[100px] pointer-events-none opacity-50"></div>
+
+  <main class="w-full max-w-[480px] bg-surface-container-lowest rounded-xl shadow-lg relative z-10 flex flex-col p-margin gap-gutter">
+    <!-- Header -->
+    <header class="flex flex-col items-center text-center gap-unit">
+      <span class="material-symbols-outlined text-primary text-[40px]" data-weight="fill" style="font-variation-settings: 'FILL' 1;">lock_reset</span>
+      <h1 class="font-display-md text-display-md text-primary">Recuperar Contraseña</h1>
+      <p class="font-body-md text-body-md text-outline">Ingresa tu nueva contraseña</p>
+    </header>
+
+    <!-- Error Box -->
+    <div id="errorBox" class="bg-error-container p-4 rounded-lg flex items-start gap-3 border border-error hidden">
+      <span class="material-symbols-outlined text-error mt-0.5">error</span>
+      <p id="errorMsg" class="font-body-md text-body-md text-on-error-container"></p>
+    </div>
+
+    <!-- Success Box -->
+    <div id="successBox" class="bg-primary-container p-4 rounded-lg flex items-start gap-3 border border-primary hidden">
+      <span class="material-symbols-outlined text-primary mt-0.5">check_circle</span>
+      <div class="font-body-md text-body-md text-on-primary-container">
+        <p id="successMsg"></p>
+        <a href="acceso-por-rol.html" class="mt-3 inline-block text-primary font-bold hover:underline">← Volver al login</a>
+      </div>
+    </div>
+
+    <!-- Form (hidden after success) -->
+    <form id="resetForm" class="flex flex-col gap-6 w-full">
+      <!-- Nueva Contraseña -->
+      <div class="flex flex-col gap-2">
+        <label class="font-label-lg text-label-lg text-on-surface" for="newPassword">Nueva Contraseña</label>
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined absolute left-4 text-outline pointer-events-none">lock</span>
+          <input
+            class="w-full min-h-[56px] pl-12 pr-12 bg-surface-container border border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow"
+            id="newPassword"
+            name="newPassword"
+            placeholder="Mínimo 6 caracteres"
+            type="password"
+            required
+            minlength="6"
+          />
+          <button id="togglePass" aria-label="Mostrar contraseña" class="absolute right-4 text-outline hover:text-on-surface focus:outline-none flex items-center justify-center p-2 rounded-full hover:bg-surface-variant transition-colors" type="button">
+            <span class="material-symbols-outlined">visibility</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Confirmar Contraseña -->
+      <div class="flex flex-col gap-2">
+        <label class="font-label-lg text-label-lg text-on-surface" for="confirmPassword">Confirmar Contraseña</label>
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined absolute left-4 text-outline pointer-events-none">lock_check</span>
+          <input
+            class="w-full min-h-[56px] pl-12 pr-4 bg-surface-container border border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow"
+            id="confirmPassword"
+            name="confirmPassword"
+            placeholder="Confirma tu contraseña"
+            type="password"
+            required
+            minlength="6"
+          />
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        class="w-full min-h-[56px] bg-tertiary-container hover:bg-tertiary text-on-tertiary-container hover:text-on-tertiary rounded-lg font-headline-md text-headline-md shadow-sm flex items-center justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        type="submit"
+        id="submitBtn"
+      >
+        Cambiar Contraseña
+      </button>
+
+      <!-- Back Link -->
+      <a href="acceso-por-rol.html" class="text-center font-label-lg text-primary hover:text-tertiary transition-colors">← Volver al login</a>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById('resetForm');
+    const errorBox = document.getElementById('errorBox');
+    const errorMsg = document.getElementById('errorMsg');
+    const successBox = document.getElementById('successBox');
+    const successMsg = document.getElementById('successMsg');
+    const togglePassBtn = document.getElementById('togglePass');
+    const newPasswordInput = document.getElementById('newPassword');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Toggle password visibility
+    togglePassBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const isPassword = newPasswordInput.type === 'password';
+      newPasswordInput.type = isPassword ? 'text' : 'password';
+      confirmPasswordInput.type = isPassword ? 'text' : 'password';
+      togglePassBtn.querySelector('span').textContent = isPassword ? 'visibility_off' : 'visibility';
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.classList.add('hidden');
+      successBox.classList.add('hidden');
+
+      const newPassword = newPasswordInput.value.trim();
+      const confirmPassword = confirmPasswordInput.value.trim();
+
+      if (!newPassword || !confirmPassword) {
+        showError('Completa todos los campos');
+        return;
+      }
+
+      if (newPassword.length < 6) {
+        showError('La contraseña debe tener mínimo 6 caracteres');
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        showError('Las contraseñas no coinciden');
+        return;
+      }
+
+      // Get token from URL
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get('token');
+
+      if (!token) {
+        showError('Token inválido. Solicita un nuevo enlace de recuperación.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Cambiando...';
+
+      try {
+        const response = await fetch('/api/auth/password-reset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, newPassword }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          showError(data.error || 'Error al cambiar la contraseña');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Cambiar Contraseña';
+          return;
+        }
+
+        form.classList.add('hidden');
+        successMsg.textContent = data.message;
+        successBox.classList.remove('hidden');
+      } catch (err) {
+        showError('Error de conexión. Intenta nuevamente.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Cambiar Contraseña';
+      }
+    });
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>

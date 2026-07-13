@@ -4,11 +4,15 @@ import { prisma } from '../../lib/prisma';
 import { getIo } from '../../shared/services/socket.service';
 import { broadcastTablesUpdate } from '../Hme-01_mapa-mesas/Hme-01_mapa-mesas.controller';
 import { tableLabelSelect, formatTableLabel } from '../../shared/utils/table-label';
+import { checkStockForItems, deductStockWithinTx, syncAfterStockChange } from '../Had-05_control-almacen'; // Had-06 -NUEVOv7
 
 const orderItemSchema = z.object({
   menuItemId: z.string().min(1),
   quantity: z.number().int().min(1),
   isTakeaway: z.boolean().optional().default(false),
+  // Detalles.txt nota: si el cliente trae su propio taper, no se cobra el
+  // recargo de "para llevar" para ese ítem.
+  includesTaper: z.boolean().optional().default(true),
 });
 
 const createOrderSchema = z.object({
@@ -30,10 +34,11 @@ function generateCode(): string {
 }
 
 // Recargo por plato "para llevar": S/ 1.00 adicional por cada unidad marcada
-// como para llevar. Se aplica sobre el precio base del plato.
+// como para llevar. Se aplica sobre el precio base del plato, salvo que el
+// cliente traiga su propio taper (includesTaper=false, Detalles.txt nota).
 const TAKEAWAY_SURCHARGE = 1;
-function unitPriceFor(basePrice: number, isTakeaway?: boolean): number {
-  return basePrice + (isTakeaway ? TAKEAWAY_SURCHARGE : 0);
+function unitPriceFor(basePrice: number, isTakeaway?: boolean, includesTaper?: boolean): number {
+  return basePrice + (isTakeaway && includesTaper !== false ? TAKEAWAY_SURCHARGE : 0);
 }
 
 async function buildKitchenPayload(orderId: string) {
@@ -97,16 +102,26 @@ export async function createOrder(req: Request, res: Response): Promise<void> {
     }
     const menuItemMap = new Map(menuItems.map((m) => [m.id, m]));
 
+    // Had-06 criterio 5: alertar antes de confirmar si el stock de algún insumo es insuficiente
+    const insufficientSupplies = await checkStockForItems(
+      items.map((i) => ({ menuItemId: i.menuItemId, quantity: i.quantity })),
+    );
+    if (insufficientSupplies.length > 0) {
+      res.status(422).json({ error: 'Stock insuficiente para completar el pedido', insufficientSupplies });
+      return;
+    }
+
     const now = new Date();
     const total = items.reduce((sum, item) => {
-      const price = Number(menuItemMap.get(item.menuItemId)!.price);
+      const basePrice = Number(menuItemMap.get(item.menuItemId)!.price);
+      const price = unitPriceFor(basePrice, item.isTakeaway, item.includesTaper);
       return sum + price * item.quantity;
     }, 0);
 
     const hasPreparable    = items.some((i) =>  menuItemMap.get(i.menuItemId)!.isPreparable);
     const hasNonPreparable = items.some((i) => !menuItemMap.get(i.menuItemId)!.isPreparable);
 
-    const createdOrder = await prisma.$transaction(async (tx) => {
+    const { order: createdOrder, affectedSupplyIds } = await prisma.$transaction(async (tx) => {
       const newOrder = await tx.order.create({
         data: {
           code: generateCode(),
@@ -119,7 +134,7 @@ export async function createOrder(req: Request, res: Response): Promise<void> {
           items: {
             create: items.flatMap((item) => {
               const menuItem = menuItemMap.get(item.menuItemId)!;
-              const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway);
+              const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway, item.includesTaper);
               // Non-preparable items (drinks) are immediately READY — no kitchen step needed
               const isPrep = menuItem.isPreparable;
               return Array.from({ length: item.quantity }, () => ({
@@ -130,6 +145,7 @@ export async function createOrder(req: Request, res: Response): Promise<void> {
                 status: (isPrep ? 'PENDING' : 'READY') as 'PENDING' | 'READY',
                 readyAt: isPrep ? undefined : now,
                 isTakeaway: item.isTakeaway,
+                includesTaper: item.includesTaper,
               }));
             }),
           },
@@ -143,8 +159,16 @@ export async function createOrder(req: Request, res: Response): Promise<void> {
         });
       }
 
-      return newOrder;
+      // Had-06 criterio 3 y 4: descuenta la receta de cada plato de forma simultánea al confirmar
+      const affectedSupplyIds = await deductStockWithinTx(
+        items.map((i) => ({ menuItemId: i.menuItemId, quantity: i.quantity })),
+        tx,
+      );
+
+      return { order: newOrder, affectedSupplyIds };
     });
+
+    await syncAfterStockChange(affectedSupplyIds);
 
     if (!isTakeaway) {
       await broadcastTablesUpdate();
@@ -245,15 +269,25 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
     }
     const menuItemMap = new Map(menuItems.map((m) => [m.id, m]));
 
+    // Had-06 criterio 5: alertar antes de confirmar si el stock de algún insumo es insuficiente
+    const insufficientSupplies = await checkStockForItems(
+      items.map((i) => ({ menuItemId: i.menuItemId, quantity: i.quantity })),
+    );
+    if (insufficientSupplies.length > 0) {
+      res.status(422).json({ error: 'Stock insuficiente para completar el pedido', insufficientSupplies });
+      return;
+    }
+
     if (order.status === 'DELIVERED' || order.status === 'PAID') {
       // Order was closed — create a new PENDING order for the same table
       const now2 = new Date();
       const total = items.reduce((sum, item) => {
-        const price = unitPriceFor(Number(menuItemMap.get(item.menuItemId)!.price), item.isTakeaway);
+        const price = unitPriceFor(Number(menuItemMap.get(item.menuItemId)!.price), item.isTakeaway, item.includesTaper);
         return sum + price * item.quantity;
       }, 0);
       const hasPrep2    = items.some((i) =>  menuItemMap.get(i.menuItemId)!.isPreparable);
       const hasNonPrep2 = items.some((i) => !menuItemMap.get(i.menuItemId)!.isPreparable);
+      let affectedSupplyIds1: string[] = [];
       const newOrder = await prisma.$transaction(async (tx) => {
         const order_ = await tx.order.create({
           data: {
@@ -267,7 +301,7 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
             items: {
               create: items.flatMap((item) => {
                 const menuItem = menuItemMap.get(item.menuItemId)!;
-                const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway);
+                const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway, item.includesTaper);
                 const isPrep = menuItem.isPreparable;
                 return Array.from({ length: item.quantity }, () => ({
                   menuItemId: item.menuItemId,
@@ -277,6 +311,7 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
                   status: (isPrep ? 'PENDING' : 'READY') as 'PENDING' | 'READY',
                   readyAt: isPrep ? undefined : now2,
                   isTakeaway: item.isTakeaway,
+                  includesTaper: item.includesTaper,
                 }));
               }),
             },
@@ -285,8 +320,13 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
         if (order.tableId) {
           await tx.diningTable.update({ where: { id: order.tableId }, data: { status: 'OCCUPIED' } });
         }
+        affectedSupplyIds1 = await deductStockWithinTx(
+          items.map((i) => ({ menuItemId: i.menuItemId, quantity: i.quantity })),
+          tx,
+        );
         return order_;
       });
+      await syncAfterStockChange(affectedSupplyIds1);
       if (order.tableId) await broadcastTablesUpdate();
       if (!hasPrep2) {
         await prisma.order.update({ where: { id: newOrder.id }, data: { status: 'READY' } });
@@ -319,12 +359,13 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
     if (order.status === 'IN_PROGRESS' || order.status === 'READY') {
       const now3 = new Date();
       const total = items.reduce((sum, item) => {
-        const price = unitPriceFor(Number(menuItemMap.get(item.menuItemId)!.price), item.isTakeaway);
+        const price = unitPriceFor(Number(menuItemMap.get(item.menuItemId)!.price), item.isTakeaway, item.includesTaper);
         return sum + price * item.quantity;
       }, 0);
       const hasPrep3    = items.some((i) =>  menuItemMap.get(i.menuItemId)!.isPreparable);
       const hasNonPrep3 = items.some((i) => !menuItemMap.get(i.menuItemId)!.isPreparable);
 
+      let affectedSupplyIds2: string[] = [];
       const newOrder2 = await prisma.$transaction(async (tx) => {
         const order_ = await tx.order.create({
           data: {
@@ -338,7 +379,7 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
             items: {
               create: items.flatMap((item) => {
                 const menuItem = menuItemMap.get(item.menuItemId)!;
-                const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway);
+                const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway, item.includesTaper);
                 const isPrep = menuItem.isPreparable;
                 return Array.from({ length: item.quantity }, () => ({
                   menuItemId: item.menuItemId,
@@ -348,13 +389,19 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
                   status: (isPrep ? 'PENDING' : 'READY') as 'PENDING' | 'READY',
                   readyAt: isPrep ? undefined : now3,
                   isTakeaway: item.isTakeaway,
+                  includesTaper: item.includesTaper,
                 }));
               }),
             },
           },
         });
+        affectedSupplyIds2 = await deductStockWithinTx(
+          items.map((i) => ({ menuItemId: i.menuItemId, quantity: i.quantity })),
+          tx,
+        );
         return order_;
       });
+      await syncAfterStockChange(affectedSupplyIds2);
 
       if (!hasPrep3) {
         await prisma.order.update({ where: { id: newOrder2.id }, data: { status: 'READY' } });
@@ -400,7 +447,7 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
     const newItems = await Promise.all(
       items.flatMap((item) => {
         const menuItem = menuItemMap.get(item.menuItemId)!;
-        const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway);
+        const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway, item.includesTaper);
         const isPrep = menuItem.isPreparable;
         return Array.from({ length: item.quantity }, () =>
           prisma.orderItem.create({
@@ -413,6 +460,7 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
               status: isPrep ? 'PENDING' : 'READY',
               readyAt: isPrep ? undefined : now4,
               isTakeaway: item.isTakeaway,
+              includesTaper: item.includesTaper,
             },
             include: { menuItem: { select: { name: true, isPreparable: true } } },
           })
@@ -423,13 +471,20 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
     // Mantener el total del pedido al día con los ítems añadidos (incl. recargo
     // por "para llevar"), de modo que la cuenta refleje el monto correcto.
     const addedTotal = items.reduce((sum, item) => {
-      const price = unitPriceFor(Number(menuItemMap.get(item.menuItemId)!.price), item.isTakeaway);
+      const price = unitPriceFor(Number(menuItemMap.get(item.menuItemId)!.price), item.isTakeaway, item.includesTaper);
       return sum + price * item.quantity;
     }, 0);
     await prisma.order.update({
       where: { id: orderId },
       data: { total: { increment: addedTotal } },
     });
+
+    // Had-06 criterio 3 y 4: descuenta la receta de cada plato de forma simultánea al confirmar
+    const affectedSupplyIds4 = await deductStockWithinTx(
+      items.map((i) => ({ menuItemId: i.menuItemId, quantity: i.quantity })),
+      prisma,
+    );
+    await syncAfterStockChange(affectedSupplyIds4);
 
     if (hasPrep4) {
       getIo().to('kitchen').emit('orders:new', {

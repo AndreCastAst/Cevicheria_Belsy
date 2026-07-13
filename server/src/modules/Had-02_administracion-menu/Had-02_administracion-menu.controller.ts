@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { prisma } from '../../lib/prisma';
 import { getIo } from '../../shared/services/socket.service';
+import { UPLOADS_DIR } from '../../shared/config/storage';
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
 
@@ -347,6 +348,49 @@ export async function uploadMenuItemImage(req: Request, res: Response): Promise<
     res.status(500).json({ error: 'Error interno del servidor' });
   }
 } // -NUEVOv2
+
+// ─── ADMIN: QR DE PAGO DEL NEGOCIO (Had-10 / Detalles.txt #1) ────────────────
+// Fila única (id=1) en business_settings; se crea la primera vez que se
+// consulta o se sube una imagen, para no depender de un seed aparte.
+
+export async function getBusinessSettings(_req: Request, res: Response): Promise<void> {
+  try {
+    const settings = await prisma.businessSettings.upsert({
+      where: { id: 1 },
+      update: {},
+      create: { id: 1 },
+    });
+    res.json({ paymentQrUrl: settings.paymentQrUrl });
+  } catch {
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+}
+
+export async function uploadPaymentQr(req: Request, res: Response): Promise<void> {
+  try {
+    if (!req.file) {
+      res.status(400).json({ error: 'Se requiere una imagen' });
+      return;
+    }
+
+    const existing = await prisma.businessSettings.findUnique({ where: { id: 1 } });
+    if (existing?.paymentQrUrl?.startsWith('/uploads/')) {
+      fs.unlink(path.join(UPLOADS_DIR, path.basename(existing.paymentQrUrl)), () => {});
+    }
+
+    const paymentQrUrl = `/uploads/${req.file.filename}`;
+    const settings = await prisma.businessSettings.upsert({
+      where: { id: 1 },
+      update: { paymentQrUrl },
+      create: { id: 1, paymentQrUrl },
+    });
+
+    broadcastMenuUpdate();
+    res.json({ paymentQrUrl: settings.paymentQrUrl });
+  } catch {
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+}
 
 export async function deleteMenuItemImage(req: Request, res: Response): Promise<void> {
   try {

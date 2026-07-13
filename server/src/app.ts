@@ -11,10 +11,16 @@ import kitchenRoutes from './modules/HCoc-01_gestion-cocina/HCoc-01_gestion-coci
 import paymentRoutes from './modules/Had-01_cobro-mesas/Had-01_cobro-mesas.routes';
 import usersRoutes from './modules/Had-03_gestion-usuarios/Had-03_gestion-usuarios.routes';         // Had-03
 import reportsRoutes from './modules/Had-04_reportes-ventas/Had-04_reportes-ventas.routes';   // Had-04
+import { router as inventoryRoutes } from './modules/Had-05_control-almacen';   // Had-05 & Had-06 -NUEVOv7
+import { router as incidentRoutes } from './modules/Had-09_cancelacion-cobro'; // Had-09 -NUEVOv7
 import { isAllowedOrigin } from './shared/config/cors';
 import { UPLOADS_DIR } from './shared/config/storage';
 
 const app = express();
+
+// Necesario para que req.protocol refleje HTTPS real detrás del proxy de Railway
+// (usado por el módulo de MercadoPago para construir back_urls/notification_url).
+app.set('trust proxy', true);
 
 app.use(cors({
   origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
@@ -34,6 +40,8 @@ app.use('/api/kitchen', kitchenRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/users', usersRoutes);         // Had-03 -EDITADOv3
 app.use('/api/reports', reportsRoutes);     // Had-04 -EDITADOv3
+app.use('/api/inventory', inventoryRoutes); // Had-05 & Had-06 -NUEVOv7
+app.use('/api/incidents', incidentRoutes);  // Had-09 -NUEVOv7
 
 // Serve uploaded images (Had-02)
 app.use('/uploads', express.static(UPLOADS_DIR));

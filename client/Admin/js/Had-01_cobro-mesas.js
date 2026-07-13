@@ -8,10 +8,12 @@
     bill: null,
     context: null,
     documentType: 'BOLETA',
+    paymentMethod: 'CASH', // Had-10 -NUEVOv7: 'CASH' | 'QR'
     isPartial: false,
     selectedItemIds: {},
     processing: false,
     lastPaymentResult: null,
+    paymentQrUrl: null,
   };
 
   var tablesGrid = document.getElementById('tablesGrid');
@@ -33,6 +35,15 @@
   var documentLabel = document.getElementById('document-label');
   var customerDocument = document.getElementById('customer-document');
   var customerName = document.getElementById('customer-name');
+  var btnMethodCash = document.getElementById('btn-method-cash');
+  var btnMethodQr = document.getElementById('btn-method-qr');
+  var cashPaymentFields = document.getElementById('cash-payment-fields');
+  var qrPaymentFields = document.getElementById('qr-payment-fields');
+  var methodLabelDisplay = document.getElementById('method-label-display');
+  var qrAmountDisplay = document.getElementById('qr-amount-display');
+  var qrPlaceholderIcon = document.getElementById('qr-placeholder-icon');
+  var qrRealImage = document.getElementById('qr-real-image');
+  var qrMissingHint = document.getElementById('qr-missing-hint');
   var confirmBtn = document.getElementById('confirm-payment-btn');
   var confirmLabel = document.getElementById('confirm-payment-label');
   var amountHint = document.getElementById('amount-hint');
@@ -42,6 +53,19 @@
   var successModal = document.getElementById('success-modal');
   var successMessage = document.getElementById('success-message');
   var downloadReceiptLink = document.getElementById('download-receipt-link');
+
+  // Had-09: cancelación de cobro por incidencia
+  var forceReleaseTableBtn = document.getElementById('force-release-table-btn');
+  var forceReleaseModal = document.getElementById('force-release-modal');
+  var forceReleaseReason = document.getElementById('force-release-reason');
+  var forceReleaseConfirmBtn = document.getElementById('force-release-confirm-btn');
+  var forceReleaseCancelBtn = document.getElementById('force-release-cancel-btn');
+  var cancelItemModal = document.getElementById('cancel-item-modal');
+  var cancelItemMessage = document.getElementById('cancel-item-message');
+  var cancelItemReason = document.getElementById('cancel-item-reason');
+  var cancelItemConfirmBtn = document.getElementById('cancel-item-confirm-btn');
+  var cancelItemCancelBtn = document.getElementById('cancel-item-cancel-btn');
+  var pendingCancelItemId = null;
 
   function escHtml(str) {
     return String(str || '').replace(/[&<>"']/g, function (m) {
@@ -171,6 +195,32 @@
     updateDocumentVisibility();
   }
 
+  // Had-10 -NUEVOv7: modalidad de pago (Efectivo / QR)
+  var METHOD_BTN_ACTIVE = 'flex-1 h-touch-target-min px-4 rounded-lg bg-primary text-on-primary font-label-lg';
+  var METHOD_BTN_INACTIVE = 'flex-1 h-touch-target-min px-4 rounded-lg border border-outline text-on-surface-variant font-label-lg hover:bg-surface-container';
+
+  function setPaymentMethod(method) {
+    state.paymentMethod = method;
+    btnMethodCash.className = method === 'CASH' ? METHOD_BTN_ACTIVE : METHOD_BTN_INACTIVE;
+    btnMethodQr.className = method === 'QR' ? METHOD_BTN_ACTIVE : METHOD_BTN_INACTIVE;
+
+    cashPaymentFields.classList.toggle('hidden', method !== 'CASH');
+    qrPaymentFields.classList.toggle('hidden', method !== 'QR');
+
+    if (method === 'QR') {
+      methodLabelDisplay.textContent = 'QR (Yape/Plin)';
+      // Pago QR: monto exacto por transferencia, sin vuelto (criterio 3 y 4 de Had-10)
+      var qrAmount = getSelectedAmount();
+      cashReceived.value = qrAmount > 0 ? qrAmount.toFixed(2) : '';
+      qrAmountDisplay.textContent = formatMoney(qrAmount);
+      renderQrImage();
+    } else {
+      methodLabelDisplay.textContent = 'Efectivo';
+      cashReceived.value = '';
+    }
+    updateChangeDisplay();
+  }
+
   function updateAmountField() {
     if (!state.bill) return;
     var amount = getSelectedAmount();
@@ -182,6 +232,10 @@
         : 'Se cobrarán todos los ítems pendientes de la cuenta.';
     }
     confirmLabel.textContent = 'Cobrar ' + formatMoney(amount || 0);
+    if (state.paymentMethod === 'QR') {
+      cashReceived.value = amount > 0 ? amount.toFixed(2) : '';
+      qrAmountDisplay.textContent = formatMoney(amount);
+    }
     updateChangeDisplay();
     updateDocumentVisibility();
   }
@@ -296,24 +350,33 @@
         var paidTag = item.isPaid ? ' <span class="text-label-md text-secondary font-bold">(pagado)</span>' : '';
         var checkboxHtml = '';
 
+        // Had-09: botón para cancelar (liberar sin cobro) un ítem individual no pagado
+        var cancelItemBtn = !item.isPaid
+          ? '<button type="button" class="cancel-item-btn p-1 rounded-full text-error hover:bg-error-container/30" ' +
+            'data-cancel-item-id="' + escHtml(item.id) + '" data-cancel-item-name="' + escHtml(item.quantity + 'x ' + item.name) + '" ' +
+            'data-cancel-item-amount="' + item.subtotal + '" title="Cancelar ítem sin cobro">' +
+            '<span class="material-symbols-outlined text-[18px]">remove_circle</span></button>'
+          : '';
+
         if (!item.isPaid && state.isPartial) {
           var checked = !!state.selectedItemIds[item.id];
           checkboxHtml =
-            '<label class="flex items-start gap-3 cursor-pointer">' +
+            '<label class="flex items-start gap-3 cursor-pointer flex-1">' +
             '<input type="checkbox" class="item-pay-checkbox mt-1 w-4 h-4 rounded border-outline text-primary focus:ring-primary" ' +
             'data-item-id="' + escHtml(item.id) + '" ' + (checked ? 'checked ' : '') + '/>' +
             '<span class="flex-1">' + item.quantity + 'x ' + escHtml(item.name) + takeawayTag +
             '<span class="block text-label-md text-on-surface-variant">' + formatMoney(item.unitPrice) + ' c/u</span></span>' +
             '<span class="font-bold whitespace-nowrap">' + formatMoney(item.subtotal) + '</span>' +
             '</label>';
-          return '<div class="py-2">' + checkboxHtml + '</div>';
+          return '<div class="py-2 flex items-center gap-2">' + checkboxHtml + cancelItemBtn + '</div>';
         }
 
         return (
-          '<div class="py-2 flex justify-between gap-4' + (item.isPaid ? ' opacity-60' : '') + '">' +
+          '<div class="py-2 flex justify-between items-center gap-4' + (item.isPaid ? ' opacity-60' : '') + '">' +
           '<span>' + item.quantity + 'x ' + escHtml(item.name) + takeawayTag + paidTag +
           '<span class="block text-label-md text-on-surface-variant">' + formatMoney(item.unitPrice) + ' c/u</span></span>' +
-          '<span class="font-bold whitespace-nowrap">' + formatMoney(item.subtotal) + '</span>' +
+          '<span class="flex items-center gap-2">' + cancelItemBtn +
+          '<span class="font-bold whitespace-nowrap">' + formatMoney(item.subtotal) + '</span></span>' +
           '</div>'
         );
       }).join('');
@@ -340,6 +403,17 @@
         onItemSelectionChange(checkbox.getAttribute('data-item-id'), checkbox.checked);
       });
     });
+
+    // Had-09: abrir modal de cancelación por ítem
+    ordersList.querySelectorAll('.cancel-item-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openCancelItemModal(
+          btn.getAttribute('data-cancel-item-id'),
+          btn.getAttribute('data-cancel-item-name'),
+          parseFloat(btn.getAttribute('data-cancel-item-amount')),
+        );
+      });
+    });
   }
 
   function renderCheckout() {
@@ -350,6 +424,8 @@
       : 'Mesa ' + (state.bill.tableLabel || state.bill.tableNumber);
 
     document.getElementById('active-entity-name').textContent = entityName;
+    // Had-09: solo aplica "liberar mesa forzosamente" a mesas, no a pedidos para llevar
+    forceReleaseTableBtn.classList.toggle('hidden', state.context.type !== 'table');
     totalDisplay.textContent = formatMoney(state.bill.remainingBalance);
     document.querySelector('#checkout-detail h3').textContent =
       state.bill.paidAmount > 0 ? 'Saldo pendiente' : 'Total a cobrar';
@@ -369,7 +445,31 @@
     partialCheckbox.checked = state.isPartial;
     syncSelectedItemsForMode();
     setDocumentType(state.documentType);
+    setPaymentMethod(state.paymentMethod);
     updateAmountField();
+  }
+
+  // Had-10 / Detalles.txt #1: QR real del negocio (subido desde Administración de Menú)
+  function renderQrImage() {
+    if (state.paymentQrUrl) {
+      qrRealImage.src = CB.assetUrl(state.paymentQrUrl);
+      qrRealImage.classList.remove('hidden');
+      qrPlaceholderIcon.classList.add('hidden');
+      qrMissingHint.classList.add('hidden');
+    } else {
+      qrRealImage.classList.add('hidden');
+      qrPlaceholderIcon.classList.remove('hidden');
+      qrMissingHint.classList.remove('hidden');
+    }
+  }
+
+  async function loadPaymentQr() {
+    try {
+      var settings = await apiReq('GET', '/menu/admin/settings/qr');
+      state.paymentQrUrl = settings ? settings.paymentQrUrl : null;
+    } catch (_err) {
+      state.paymentQrUrl = null;
+    }
   }
 
   async function loadSummary() {
@@ -395,6 +495,7 @@
     state.isPartial = false;
     state.selectedItemIds = {};
     state.documentType = 'BOLETA';
+    state.paymentMethod = 'CASH';
     try {
       await loadBill();
       tableSelector.classList.add('hidden');
@@ -516,6 +617,7 @@
       customerDocument: (customerDocument.value || '').trim(),
       customerName: (customerName.value || '').trim() || undefined,
       isPartial: state.isPartial && !isFinalPayment(),
+      method: state.paymentMethod,
     };
 
     var path = state.context.type === 'takeaway'
@@ -548,6 +650,73 @@
     }
   }
 
+  // ── Had-09: Cancelación de cobro por incidencia ────────────────────────────
+
+  function openForceReleaseModal() {
+    forceReleaseReason.value = '';
+    forceReleaseModal.classList.remove('hidden');
+    forceReleaseModal.classList.add('flex');
+  }
+
+  function hideForceReleaseModal() {
+    forceReleaseModal.classList.add('hidden');
+    forceReleaseModal.classList.remove('flex');
+  }
+
+  async function confirmForceRelease() {
+    if (!state.context || state.context.type !== 'table') return;
+    forceReleaseConfirmBtn.disabled = true;
+    try {
+      var result = await apiReq('POST', '/incidents/tables/' + state.context.tableId, {
+        reason: (forceReleaseReason.value || '').trim() || undefined,
+      });
+      hideForceReleaseModal();
+      showToast('Mesa liberada sin cobro. Pérdida registrada: ' + formatMoney(result.incident.lostAmount), false);
+      goBack();
+    } catch (err) {
+      showToast(err.message || 'No se pudo liberar la mesa', true);
+    } finally {
+      forceReleaseConfirmBtn.disabled = false;
+    }
+  }
+
+  function openCancelItemModal(itemId, itemName, itemAmount) {
+    pendingCancelItemId = itemId;
+    cancelItemMessage.textContent = '¿Cancelar ' + itemName + ' (' + formatMoney(itemAmount) + ') sin cobrar?';
+    cancelItemReason.value = '';
+    cancelItemModal.classList.remove('hidden');
+    cancelItemModal.classList.add('flex');
+  }
+
+  function hideCancelItemModal() {
+    pendingCancelItemId = null;
+    cancelItemModal.classList.add('hidden');
+    cancelItemModal.classList.remove('flex');
+  }
+
+  async function confirmCancelItem() {
+    if (!pendingCancelItemId) return;
+    var itemId = pendingCancelItemId;
+    cancelItemConfirmBtn.disabled = true;
+    try {
+      var result = await apiReq('POST', '/incidents/items/' + itemId, {
+        reason: (cancelItemReason.value || '').trim() || undefined,
+      });
+      hideCancelItemModal();
+      showToast('Ítem cancelado sin cobro. Pérdida registrada: ' + formatMoney(result.incident.lostAmount), false);
+      delete state.selectedItemIds[itemId];
+      if (result.tableFreed) {
+        goBack();
+      } else {
+        await loadBill();
+      }
+    } catch (err) {
+      showToast(err.message || 'No se pudo cancelar el ítem', true);
+    } finally {
+      cancelItemConfirmBtn.disabled = false;
+    }
+  }
+
   document.getElementById('logoutBtn').addEventListener('click', function () {
     CB.logout();
   });
@@ -555,6 +724,8 @@
   document.getElementById('cancel-checkout-btn').addEventListener('click', goBack);
   document.getElementById('btn-boleta').addEventListener('click', function () { setDocumentType('BOLETA'); });
   document.getElementById('btn-factura').addEventListener('click', function () { setDocumentType('FACTURA'); });
+  btnMethodCash.addEventListener('click', function () { setPaymentMethod('CASH'); });
+  btnMethodQr.addEventListener('click', function () { setPaymentMethod('QR'); });
   partialCheckbox.addEventListener('change', function () {
     state.isPartial = partialCheckbox.checked;
     syncSelectedItemsForMode();
@@ -565,9 +736,32 @@
   confirmBtn.addEventListener('click', confirmPayment);
   document.getElementById('success-close-btn').addEventListener('click', hideSuccessModal);
 
+  // Had-09: cancelación de cobro por incidencia
+  forceReleaseTableBtn.addEventListener('click', openForceReleaseModal);
+  forceReleaseCancelBtn.addEventListener('click', hideForceReleaseModal);
+  forceReleaseConfirmBtn.addEventListener('click', confirmForceRelease);
+  cancelItemCancelBtn.addEventListener('click', hideCancelItemModal);
+  cancelItemConfirmBtn.addEventListener('click', confirmCancelItem);
+
   if (CB.socket) {
     CB.socket.on('tables:updated', function () {
       if (!state.context) loadSummary();
+    });
+    // Had-09: si otra sesión libera la mesa/ítem que se está cobrando aquí, refrescar
+    CB.socket.on('incident:table_released', function (data) {
+      if (state.context && state.context.type === 'table' && state.context.tableId === data.tableId) {
+        showToast('Esta mesa fue liberada sin cobro desde otra sesión.', true);
+        goBack();
+      } else if (!state.context) {
+        loadSummary();
+      }
+    });
+    CB.socket.on('incident:item_released', function () {
+      if (state.context) {
+        loadBill().catch(function () {});
+      } else {
+        loadSummary();
+      }
     });
     // Tras reconectar, recargar el resumen (salvo si hay un cobro en curso).
     CB.onReconnect(function () { if (!state.context) loadSummary(); });
@@ -576,4 +770,5 @@
   loadSummary().catch(function (err) {
     showToast(err.message || 'Error al cargar mesas', true);
   });
+  loadPaymentQr();
 })();

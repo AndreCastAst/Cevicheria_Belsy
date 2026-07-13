@@ -102,10 +102,12 @@
   var nextCartId = 0;
 
   // Recargo S/ 1.00 por cada plato marcado "para llevar" (debe coincidir con el backend).
+  // No se cobra si el cliente trae su propio taper (entry.includesTaper = false).
   var TAKEAWAY_SURCHARGE = 1;
   function entryUnitPrice(entry, globalTakeaway) {
     var togo = globalTakeaway || entry.isTakeaway;
-    return entry.price + (togo ? TAKEAWAY_SURCHARGE : 0);
+    var chargesTaper = entry.includesTaper !== false;
+    return entry.price + (togo && chargesTaper ? TAKEAWAY_SURCHARGE : 0);
   }
   function cartTotal() {
     var g = getGlobalTakeaway();
@@ -136,6 +138,7 @@
         var div = document.createElement('div');
         div.className = 'cart-item bg-surface-container-lowest p-3 rounded-xl border border-surface-variant shadow-sm flex flex-col gap-2';
         var effectiveTakeaway = globalTakeaway || entry.isTakeaway;
+        var chargesTaper = entry.includesTaper !== false;
         var takeawayRow = '';
         if (!isTakeaway) {
           var toggleId = 'itogo-' + entry.cartId;
@@ -150,17 +153,32 @@
               '</span>' +
             '</label>';
         }
+        // Nota Detalles.txt: si el cliente trae su propio taper, no se cobra el recargo.
+        var taperRow = '';
+        if (effectiveTakeaway) {
+          var taperId = 'itaper-' + entry.cartId;
+          taperRow =
+            '<label class="flex items-center gap-2 cursor-pointer w-max">' +
+              '<div class="relative">' +
+                '<input id="' + taperId + '" class="sr-only peer item-taper-check" type="checkbox" data-cart-id="' + entry.cartId + '"' + (chargesTaper ? ' checked' : '') + '>' +
+                '<div class="w-10 h-6 bg-surface-container-high rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>' +
+              '</div>' +
+              '<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1">' +
+                '<span class="material-symbols-outlined text-[16px]">inventory_2</span>Incluir taper (+1)' +
+              '</span>' +
+            '</label>';
+        }
         div.innerHTML =
           '<div class="flex justify-between items-center gap-2">' +
             '<span class="font-label-lg text-label-lg text-on-surface truncate flex-1">' + escHtml(entry.name) + '</span>' +
             '<div class="flex items-center gap-2 shrink-0">' +
-              '<span class="font-headline-md text-headline-md text-on-surface text-base">S/ ' + entryUnitPrice(entry, globalTakeaway).toFixed(2) + (effectiveTakeaway ? '<span class="font-label-md text-label-md text-on-surface-variant"> (+1 llevar)</span>' : '') + '</span>' +
+              '<span class="font-headline-md text-headline-md text-on-surface text-base">S/ ' + entryUnitPrice(entry, globalTakeaway).toFixed(2) + (effectiveTakeaway && chargesTaper ? '<span class="font-label-md text-label-md text-on-surface-variant"> (+1 llevar)</span>' : '') + '</span>' +
               '<button class="h-8 w-8 rounded-full flex items-center justify-center text-error hover:bg-error-container transition-colors" data-remove-cart="' + entry.cartId + '">' +
                 '<span class="material-symbols-outlined text-[18px]">delete</span>' +
               '</button>' +
             '</div>' +
           '</div>' +
-          takeawayRow;
+          takeawayRow + taperRow;
         container.appendChild(div);
       });
 
@@ -186,6 +204,16 @@
           });
         });
       }
+      container.querySelectorAll('.item-taper-check').forEach(function (chk) {
+        chk.addEventListener('change', function () {
+          var cid = parseInt(chk.dataset.cartId, 10);
+          var entry = cart.find(function (c) { return c.cartId === cid; });
+          if (entry) {
+            entry.includesTaper = chk.checked;
+            renderCart(); // refrescar precios/total sin el recargo si trae su propio taper
+          }
+        });
+      });
     }
 
     var total = cartTotal();
@@ -201,7 +229,10 @@
 
   function addToCart(item) {
     if (item.stockStatus === 'OUT_OF_STOCK') return;
-    cart.push({ cartId: nextCartId++, menuItemId: item.id, name: item.name, price: Number(item.price), isTakeaway: getGlobalTakeaway() });
+    cart.push({
+      cartId: nextCartId++, menuItemId: item.id, name: item.name, price: Number(item.price),
+      isTakeaway: getGlobalTakeaway(), includesTaper: true,
+    });
     renderCart();
     renderItems();
   }
@@ -343,7 +374,10 @@
     if (cart.length === 0) return;
     var globalTakeaway = getGlobalTakeaway();
     var items = cart.map(function (c) {
-      return { menuItemId: c.menuItemId, quantity: 1, isTakeaway: globalTakeaway || c.isTakeaway };
+      return {
+        menuItemId: c.menuItemId, quantity: 1, isTakeaway: globalTakeaway || c.isTakeaway,
+        includesTaper: c.includesTaper !== false,
+      };
     });
     var notes = document.getElementById('order-notes').value.trim() || undefined;
 

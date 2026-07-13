@@ -8,8 +8,13 @@ const updateItemStatusSchema = z.object({
   status: z.enum(['IN_PROGRESS', 'READY']),
 });
 
+// Hcoc-01 criterio 5: los ítems/pedidos en estado "Listo" permanecen visibles
+// en cocina hasta que pasen 5 minutos, luego desaparecen automáticamente.
+const READY_VISIBILITY_MS = 5 * 60 * 1000;
+
 export async function getKitchenOrders(_req: Request, res: Response): Promise<void> {
   try {
+    const readyCutoff = new Date(Date.now() - READY_VISIBILITY_MS);
     const orders = await prisma.order.findMany({
       where: {
         OR: [
@@ -23,9 +28,12 @@ export async function getKitchenOrders(_req: Request, res: Response): Promise<vo
         items: {
           where: {
             menuItem: { isPreparable: true },  // drinks are excluded from kitchen
-            // Los ítems listos permanecen en cocina hasta que el mesero los
-            // entregue (status DELIVERED) — ya no desaparecen a los 5 minutos.
             status: { in: ['PENDING', 'IN_PROGRESS', 'READY'] },
+            // Criterio 5: ocultar ítems "Listo" con más de 5 minutos.
+            OR: [
+              { status: { not: 'READY' } },
+              { readyAt: { gte: readyCutoff } },
+            ],
           },
           orderBy: { createdAt: 'asc' },
           include: { menuItem: { select: { name: true, isPreparable: true } } },
@@ -36,25 +44,31 @@ export async function getKitchenOrders(_req: Request, res: Response): Promise<vo
 
     const result = orders
       .filter((order) => order.items.length > 0)
-      .map((order) => ({
-        id: order.id,
-        code: order.code,
-        status: order.status,
-        isTakeaway: order.isTakeaway,
-        notes: order.notes,
-        tableNumber: order.table?.number ?? null,
-        tableLabel: formatTableLabel(order.table),
-        createdAt: order.createdAt,
-        items: order.items.map((item) => ({
-          id: item.id,
-          name: item.menuItem.name,
-          quantity: item.quantity,
-          status: item.status,
-          isTakeaway: item.isTakeaway,
-          readyAt: item.readyAt,
-          createdAt: item.createdAt,
-        })),
-      }));
+      .map((order) => {
+        const readyCount = order.items.filter((i) => i.status === 'READY').length;
+        return {
+          id: order.id,
+          code: order.code,
+          status: order.status,
+          isTakeaway: order.isTakeaway,
+          notes: order.notes,
+          tableNumber: order.table?.number ?? null,
+          tableLabel: formatTableLabel(order.table),
+          createdAt: order.createdAt,
+          // Hcoc-01 criterio 8: progreso "x/y ítems listos" por pedido.
+          readyItemCount: readyCount,
+          totalItemCount: order.items.length,
+          items: order.items.map((item) => ({
+            id: item.id,
+            name: item.menuItem.name,
+            quantity: item.quantity,
+            status: item.status,
+            isTakeaway: item.isTakeaway,
+            readyAt: item.readyAt,
+            createdAt: item.createdAt,
+          })),
+        };
+      });
 
     res.json(result);
   } catch {
@@ -201,9 +215,14 @@ export async function updateOrderStatus(req: Request, res: Response): Promise<vo
   }
 }
 
-// Los pedidos listos ya no se auto-eliminan por tiempo: permanecen en cocina
-// hasta que el mesero los marca como entregados. El job periódico ya no es
-// necesario, pero se conserva la función (no-op) para no alterar server.ts.
+// Hcoc-01 criterio 5: emite periódicamente 'orders:updated' a la room 'kitchen'
+// para que el panel de cocina vuelva a pedir getKitchenOrders y aplique el
+// filtro de 5 minutos sin necesidad de recargar la página ni de otra acción
+// del cocinero que dispare un refresco.
+const KITCHEN_REFRESH_INTERVAL_MS = 30 * 1000;
+
 export function startKitchenJob(): void {
-  // intencionalmente vacío
+  setInterval(() => {
+    getIo().to('kitchen').emit('orders:updated');
+  }, KITCHEN_REFRESH_INTERVAL_MS);
 }

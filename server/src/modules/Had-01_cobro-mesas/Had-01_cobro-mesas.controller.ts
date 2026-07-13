@@ -15,17 +15,18 @@ const processPaymentSchema = z.object({
   customerDocument: z.string().optional(),
   customerName: z.string().optional(),
   isPartial: z.boolean().optional().default(false),
+  method: z.enum(['CASH', 'QR']).optional().default('CASH'), // Had-10 -NUEVOv7
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const UNPAID_STATUSES = ['PENDING', 'IN_PROGRESS', 'READY', 'DELIVERED'] as const;
+export const UNPAID_STATUSES = ['PENDING', 'IN_PROGRESS', 'READY', 'DELIVERED'] as const;
 
-type ActiveOrder = Awaited<ReturnType<typeof fetchActiveOrders>>[number];
-type ActiveOrderItem = ActiveOrder['items'][number];
+export type ActiveOrder = Awaited<ReturnType<typeof fetchActiveOrders>>[number];
+export type ActiveOrderItem = ActiveOrder['items'][number];
 type OrdersWithItems = Array<{ items: ActiveOrderItem[]; total: ActiveOrder['total'] }>;
 
-async function fetchActiveOrders(tableId: number) {
+export async function fetchActiveOrders(tableId: number) {
   return prisma.order.findMany({
     where: { tableId, status: { in: [...UNPAID_STATUSES] } },
     include: {
@@ -39,7 +40,7 @@ async function fetchActiveOrders(tableId: number) {
   });
 }
 
-async function fetchActiveTakeawayOrders() {
+export async function fetchActiveTakeawayOrders() {
   return prisma.order.findMany({
     where: { isTakeaway: true, tableId: null, status: { in: [...UNPAID_STATUSES] } },
     include: {
@@ -52,18 +53,21 @@ async function fetchActiveTakeawayOrders() {
   });
 }
 
-function getUnpaidItems(orders: OrdersWithItems): ActiveOrderItem[] {
-  return orders.flatMap((order) => order.items.filter((item) => item.paidAt === null));
+export function getUnpaidItems(orders: OrdersWithItems): ActiveOrderItem[] {
+  // Had-09: los ítems liberados por incidencia (CANCELLED) no son cobrables
+  return orders.flatMap((order) =>
+    order.items.filter((item) => item.paidAt === null && (item.status as string) !== 'CANCELLED'),
+  );
 }
 
-function calculatePaidAmount(orders: OrdersWithItems): number {
+export function calculatePaidAmount(orders: OrdersWithItems): number {
   return orders
     .flatMap((order) => order.items)
     .filter((item) => item.paidAt !== null)
     .reduce((sum, item) => sum + Number(item.subtotal), 0);
 }
 
-function calculateRemainingBalance(orders: OrdersWithItems): number {
+export function calculateRemainingBalance(orders: OrdersWithItems): number {
   return getUnpaidItems(orders).reduce((sum, item) => sum + Number(item.subtotal), 0);
 }
 
@@ -76,19 +80,22 @@ function formatOrder(order: ActiveOrder) {
     notes: order.notes,
     total: Number(order.total),
     createdAt: order.createdAt,
-    items: order.items.map((item) => ({
-      id: item.id,
-      name: item.menuItem.name,
-      quantity: item.quantity,
-      unitPrice: Number(item.unitPrice),
-      subtotal: Number(item.subtotal),
-      isTakeaway: item.isTakeaway,
-      isPaid: item.paidAt !== null,
-    })),
+    // Had-09: los ítems liberados por incidencia (CANCELLED) no se muestran en la cuenta
+    items: order.items
+      .filter((item) => (item.status as string) !== 'CANCELLED')
+      .map((item) => ({
+        id: item.id,
+        name: item.menuItem.name,
+        quantity: item.quantity,
+        unitPrice: Number(item.unitPrice),
+        subtotal: Number(item.subtotal),
+        isTakeaway: item.isTakeaway,
+        isPaid: item.paidAt !== null,
+      })),
   };
 }
 
-function validateDocumentData(
+export function validateDocumentData(
   documentType: 'BOLETA' | 'FACTURA',
   customerDocument?: string,
   customerName?: string,
@@ -319,6 +326,7 @@ async function executePayment(
     customerDocument,
     customerName,
     isPartial,
+    method,
   } = parsed.data;
 
   const docError = validateDocumentData(documentType, customerDocument, customerName);
@@ -359,7 +367,7 @@ async function executePayment(
       amount,
       receivedAmount,
       changeAmount,
-      method: 'CASH',
+      method, // Had-10: 'CASH' | 'QR'
       mode: paymentMode,
       documentType,
       customerDocument: customerDocument ?? null,
@@ -367,6 +375,82 @@ async function executePayment(
       isTakeaway,
     },
   });
+
+  const result = await finalizeApprovedPayment({
+    paymentId: payment.id,
+    tableId,
+    isTakeaway,
+    tableNumber,
+    activeOrders,
+    selectedItems,
+    amount,
+    receivedAmount,
+    changeAmount,
+    documentType,
+    customerDocument: customerDocument ?? null,
+    customerName: customerName ?? null,
+    method,
+    mode: paymentMode,
+    isFullyPaid,
+    remainingBefore,
+  });
+
+  res.status(201).json(result);
+}
+
+// ─── Finalización de un pago (compartida entre el flujo síncrono CASH/QR y la ──
+// ─── confirmación asíncrona de MercadoPago, tanto por webhook como por retorno) ─
+//
+// Idempotente: si el Payment ya no está en PENDING (o no tiene provider async),
+// no repite ningún efecto — puede llamarse más de una vez de forma segura.
+export async function finalizeApprovedPayment(params: {
+  paymentId: string;
+  tableId: number | null;
+  isTakeaway: boolean;
+  tableNumber: number | null;
+  activeOrders: ActiveOrder[];
+  selectedItems: ActiveOrderItem[];
+  amount: number;
+  receivedAmount: number;
+  changeAmount: number;
+  documentType: 'BOLETA' | 'FACTURA';
+  customerDocument: string | null;
+  customerName: string | null;
+  method: string;
+  mode: 'FULL' | 'PARTIAL';
+  isFullyPaid: boolean;
+  remainingBefore: number;
+}): Promise<{
+  payment: { id: string; amount: number; receivedAmount: number; changeAmount: number; mode: string; method: string; documentNumber: string | null };
+  isFullyPaid: boolean;
+  paidAmount: number;
+  remainingBalance: number;
+  pdfPath: string | null;
+}> {
+  const {
+    paymentId, tableId, isTakeaway, tableNumber, activeOrders, selectedItems,
+    amount, receivedAmount, changeAmount, documentType, customerDocument, customerName,
+    method, mode, isFullyPaid, remainingBefore,
+  } = params;
+
+  const existing = await prisma.payment.findUnique({ where: { id: paymentId } });
+  if (!existing) throw new Error('Payment no encontrado al finalizar');
+  if (existing.status === 'APPROVED' && existing.documentNumber) {
+    // Ya finalizado antes (webhook + retorno llegaron ambos, por ejemplo): no repetir efectos.
+    const paidAmount = calculatePaidAmount(activeOrders);
+    const remainingBalance = calculateRemainingBalance(activeOrders);
+    return {
+      payment: {
+        id: existing.id, amount: Number(existing.amount), receivedAmount: Number(existing.receivedAmount),
+        changeAmount: Number(existing.changeAmount), mode: existing.mode, method: existing.method,
+        documentNumber: existing.documentNumber,
+      },
+      isFullyPaid,
+      paidAmount,
+      remainingBalance,
+      pdfPath: existing.pdfPath,
+    };
+  }
 
   const paidAt = new Date();
   await prisma.orderItem.updateMany({
@@ -402,23 +486,43 @@ async function executePayment(
     isTakeaway: item.isTakeaway,
   }));
 
+  // Numeración serie-correlativo del comprobante (ej. B001-00000123 / F001-00000045)
+  const isFactura = documentType === 'FACTURA';
+  const settings = await prisma.businessSettings.upsert({
+    where: { id: 1 },
+    update: isFactura ? { nextFacturaNumber: { increment: 1 } } : { nextBoletaNumber: { increment: 1 } },
+    create: {
+      id: 1,
+      nextBoletaNumber: isFactura ? 1 : 2,
+      nextFacturaNumber: isFactura ? 2 : 1,
+    },
+  });
+  const correlativo = isFactura ? settings.nextFacturaNumber - 1 : settings.nextBoletaNumber - 1;
+  const documentNumber = `${isFactura ? 'F001' : 'B001'}-${String(correlativo).padStart(8, '0')}`;
+  await prisma.payment.update({
+    where: { id: paymentId },
+    data: { documentNumber, status: 'APPROVED', mode },
+  });
+
   let pdfPath: string | null = null;
   try {
     pdfPath = await generateReceiptPdf({
-      receiptId: payment.id,
+      receiptId: paymentId,
+      documentNumber,
       tableNumber,
       isTakeaway,
       documentType,
-      customerDocument: customerDocument ?? null,
-      customerName: customerName ?? null,
+      customerDocument,
+      customerName,
       items: receiptItems,
       grandTotal: amount,
       amountPaid: receivedAmount,
       changeAmount,
+      method,
       createdAt: paidAt,
     });
 
-    await prisma.payment.update({ where: { id: payment.id }, data: { pdfPath } });
+    await prisma.payment.update({ where: { id: paymentId }, data: { pdfPath } });
 
   } catch (pdfErr) {
     console.error('[pdf-service]', pdfErr);
@@ -427,13 +531,13 @@ async function executePayment(
   const paidAmount = calculatePaidAmount(activeOrders) + amount;
   const remainingBalance = Math.max(0, remainingBefore - amount);
 
-  res.status(201).json({
-    payment: { id: payment.id, amount, receivedAmount, changeAmount, mode: payment.mode },
+  return {
+    payment: { id: paymentId, amount, receivedAmount, changeAmount, mode, method, documentNumber },
     isFullyPaid,
     paidAmount,
     remainingBalance,
     pdfPath,
-  });
+  };
 }
 
 // ─── POST /api/payments/tables/:tableId ───────────────────────────────────────

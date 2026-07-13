@@ -314,23 +314,6 @@ export type EnumOrderItemStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumOrderItemStatusFilter<$PrismaModel>
 }
 
-export type EnumSupplyUnitFilter<$PrismaModel = never> = {
-  equals?: $Enums.SupplyUnit | Prisma.EnumSupplyUnitFieldRefInput<$PrismaModel>
-  in?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
-  notIn?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumSupplyUnitFilter<$PrismaModel> | $Enums.SupplyUnit
-}
-
-export type EnumSupplyUnitWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.SupplyUnit | Prisma.EnumSupplyUnitFieldRefInput<$PrismaModel>
-  in?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
-  notIn?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumSupplyUnitWithAggregatesFilter<$PrismaModel> | $Enums.SupplyUnit
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumSupplyUnitFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumSupplyUnitFilter<$PrismaModel>
-}
-
 export type JsonNullableFilter<$PrismaModel = never> =
 | Prisma.PatchUndefined<
     Prisma.Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
@@ -380,6 +363,23 @@ export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedJsonNullableFilter<$PrismaModel>
   _max?: Prisma.NestedJsonNullableFilter<$PrismaModel>
+}
+
+export type EnumSupplyUnitFilter<$PrismaModel = never> = {
+  equals?: $Enums.SupplyUnit | Prisma.EnumSupplyUnitFieldRefInput<$PrismaModel>
+  in?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSupplyUnitFilter<$PrismaModel> | $Enums.SupplyUnit
+}
+
+export type EnumSupplyUnitWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SupplyUnit | Prisma.EnumSupplyUnitFieldRefInput<$PrismaModel>
+  in?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSupplyUnitWithAggregatesFilter<$PrismaModel> | $Enums.SupplyUnit
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSupplyUnitFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSupplyUnitFilter<$PrismaModel>
 }
 
 export type NestedStringFilter<$PrismaModel = never> = {
@@ -695,23 +695,6 @@ export type NestedEnumOrderItemStatusWithAggregatesFilter<$PrismaModel = never> 
   _max?: Prisma.NestedEnumOrderItemStatusFilter<$PrismaModel>
 }
 
-export type NestedEnumSupplyUnitFilter<$PrismaModel = never> = {
-  equals?: $Enums.SupplyUnit | Prisma.EnumSupplyUnitFieldRefInput<$PrismaModel>
-  in?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
-  notIn?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumSupplyUnitFilter<$PrismaModel> | $Enums.SupplyUnit
-}
-
-export type NestedEnumSupplyUnitWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.SupplyUnit | Prisma.EnumSupplyUnitFieldRefInput<$PrismaModel>
-  in?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
-  notIn?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumSupplyUnitWithAggregatesFilter<$PrismaModel> | $Enums.SupplyUnit
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumSupplyUnitFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumSupplyUnitFilter<$PrismaModel>
-}
-
 export type NestedJsonNullableFilter<$PrismaModel = never> =
 | Prisma.PatchUndefined<
     Prisma.Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
@@ -734,6 +717,23 @@ export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
   gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type NestedEnumSupplyUnitFilter<$PrismaModel = never> = {
+  equals?: $Enums.SupplyUnit | Prisma.EnumSupplyUnitFieldRefInput<$PrismaModel>
+  in?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSupplyUnitFilter<$PrismaModel> | $Enums.SupplyUnit
+}
+
+export type NestedEnumSupplyUnitWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SupplyUnit | Prisma.EnumSupplyUnitFieldRefInput<$PrismaModel>
+  in?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SupplyUnit[] | Prisma.ListEnumSupplyUnitFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSupplyUnitWithAggregatesFilter<$PrismaModel> | $Enums.SupplyUnit
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSupplyUnitFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSupplyUnitFilter<$PrismaModel>
 }
 
 

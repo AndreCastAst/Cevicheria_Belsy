@@ -144,10 +144,6 @@
 <span class="material-symbols-outlined text-[20px]">receipt_long</span>
 <span class="font-label-lg text-label-lg">Historial de Pagos</span>
 </a>
-<a href="Had-09_cancelacion-cobro.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">money_off</span>
-<span class="font-label-lg text-label-lg">Cancelación de Cobro</span>
-</a>
 </div>
 <div class="space-y-0.5">
 <p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Almacenamiento</p>
@@ -181,11 +177,52 @@
 <main class="h-full overflow-y-auto p-margin">
 <div class="max-w-container-max mx-auto space-y-gutter">
 <section class="bg-surface-container-lowest p-gutter rounded-xl border border-outline-variant shadow-sm flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div class="space-y-2"><p class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Análisis de datos</p><h1 class="font-display-lg text-display-lg text-on-surface">Gráficas y Estadísticas</h1><p class="text-body-md text-on-surface-variant max-w-2xl">Visualiza el comportamiento de ventas semanales y mensuales con gráficas interactivas y alertas de stock bajo.</p></div></section>
+
+<!-- Had-08 criterio 6: alertas de insumos bajo stock en el panel principal -->
+<section class="hidden flex flex-row flex-wrap items-center gap-unit px-margin py-3 bg-tertiary-fixed border border-tertiary-fixed-dim rounded-xl" id="dashboard-stock-alerts-banner">
+<span class="font-label-md text-label-md text-on-tertiary-fixed uppercase tracking-wider mr-2">Alertas de inventario:</span>
+<div class="flex flex-wrap gap-2" id="dashboard-stock-alerts-list"></div>
+</section>
+
+<!-- Had-08 criterio 1: indicadores del día -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<div class="bg-primary text-on-primary p-gutter rounded-xl shadow-md">
+<p class="font-label-lg text-label-lg opacity-80">Total vendido hoy</p>
+<h2 class="font-headline-lg text-headline-lg" id="kpi-total-today">S/ 0.00</h2>
+</div>
+<div class="bg-secondary text-on-secondary p-gutter rounded-xl shadow-md">
+<p class="font-label-lg text-label-lg opacity-80">Mesas activas</p>
+<h2 class="font-headline-lg text-headline-lg" id="kpi-active-tables">0</h2>
+</div>
+<div class="bg-tertiary-container text-on-tertiary-container p-gutter rounded-xl shadow-md">
+<p class="font-label-lg text-label-lg opacity-80">Pedidos en cocina</p>
+<h2 class="font-headline-lg text-headline-lg" id="kpi-orders-kitchen">0</h2>
+</div>
+</section>
+
+<!-- Had-08 criterio 2 y 5: ventas de los últimos 7 días -->
+<section class="bg-surface-container-lowest p-gutter rounded-xl border border-outline-variant shadow-sm">
+<div class="flex items-center justify-between mb-gutter">
+<h2 class="font-headline-md text-headline-md">Ventas — últimos 7 días</h2>
+<span class="font-label-lg text-label-lg text-on-surface-variant">Total semanal: <span class="font-bold text-on-surface" id="week-total-display">S/ 0.00</span></span>
+</div>
+<div class="relative h-72"><canvas id="weekly-chart"></canvas></div>
+</section>
+
+<!-- Had-08 criterio 3 y 5: ventas del mes actual -->
+<section class="bg-surface-container-lowest p-gutter rounded-xl border border-outline-variant shadow-sm">
+<div class="flex items-center justify-between mb-gutter">
+<h2 class="font-headline-md text-headline-md">Ventas del mes actual</h2>
+<span class="font-label-lg text-label-lg text-on-surface-variant">Total mensual: <span class="font-bold text-on-surface" id="month-total-display">S/ 0.00</span></span>
+</div>
+<div class="relative h-72"><canvas id="monthly-chart"></canvas></div>
+</section>
 </div>
 </main>
 </div>
 <!-- Scripts -->
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script src="../Login/js/auth.js"></script>
 <script src="js/Had-08_graficas-estadisticas.js"></script>
 </body></html>

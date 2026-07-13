@@ -47,6 +47,7 @@ export type OrderItemMinAggregateOutputType = {
   subtotal: runtime.Decimal | null
   status: $Enums.OrderItemStatus | null
   isTakeaway: boolean | null
+  includesTaper: boolean | null
   readyAt: Date | null
   paidAt: Date | null
   createdAt: Date | null
@@ -62,6 +63,7 @@ export type OrderItemMaxAggregateOutputType = {
   subtotal: runtime.Decimal | null
   status: $Enums.OrderItemStatus | null
   isTakeaway: boolean | null
+  includesTaper: boolean | null
   readyAt: Date | null
   paidAt: Date | null
   createdAt: Date | null
@@ -77,6 +79,7 @@ export type OrderItemCountAggregateOutputType = {
   subtotal: number
   status: number
   isTakeaway: number
+  includesTaper: number
   readyAt: number
   paidAt: number
   createdAt: number
@@ -106,6 +109,7 @@ export type OrderItemMinAggregateInputType = {
   subtotal?: true
   status?: true
   isTakeaway?: true
+  includesTaper?: true
   readyAt?: true
   paidAt?: true
   createdAt?: true
@@ -121,6 +125,7 @@ export type OrderItemMaxAggregateInputType = {
   subtotal?: true
   status?: true
   isTakeaway?: true
+  includesTaper?: true
   readyAt?: true
   paidAt?: true
   createdAt?: true
@@ -136,6 +141,7 @@ export type OrderItemCountAggregateInputType = {
   subtotal?: true
   status?: true
   isTakeaway?: true
+  includesTaper?: true
   readyAt?: true
   paidAt?: true
   createdAt?: true
@@ -238,6 +244,7 @@ export type OrderItemGroupByOutputType = {
   subtotal: runtime.Decimal
   status: $Enums.OrderItemStatus
   isTakeaway: boolean
+  includesTaper: boolean
   readyAt: Date | null
   paidAt: Date | null
   createdAt: Date
@@ -276,6 +283,7 @@ export type OrderItemWhereInput = {
   subtotal?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusFilter<"OrderItem"> | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolFilter<"OrderItem"> | boolean
+  includesTaper?: Prisma.BoolFilter<"OrderItem"> | boolean
   readyAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
@@ -293,6 +301,7 @@ export type OrderItemOrderByWithRelationInput = {
   subtotal?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isTakeaway?: Prisma.SortOrder
+  includesTaper?: Prisma.SortOrder
   readyAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -313,6 +322,7 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
   subtotal?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusFilter<"OrderItem"> | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolFilter<"OrderItem"> | boolean
+  includesTaper?: Prisma.BoolFilter<"OrderItem"> | boolean
   readyAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
@@ -330,6 +340,7 @@ export type OrderItemOrderByWithAggregationInput = {
   subtotal?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isTakeaway?: Prisma.SortOrder
+  includesTaper?: Prisma.SortOrder
   readyAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -353,6 +364,7 @@ export type OrderItemScalarWhereWithAggregatesInput = {
   subtotal?: Prisma.DecimalWithAggregatesFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusWithAggregatesFilter<"OrderItem"> | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolWithAggregatesFilter<"OrderItem"> | boolean
+  includesTaper?: Prisma.BoolWithAggregatesFilter<"OrderItem"> | boolean
   readyAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrderItem"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrderItem"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"OrderItem"> | Date | string
@@ -366,6 +378,7 @@ export type OrderItemCreateInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.OrderItemStatus
   isTakeaway?: boolean
+  includesTaper?: boolean
   readyAt?: Date | string | null
   paidAt?: Date | string | null
   createdAt?: Date | string
@@ -383,6 +396,7 @@ export type OrderItemUncheckedCreateInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.OrderItemStatus
   isTakeaway?: boolean
+  includesTaper?: boolean
   readyAt?: Date | string | null
   paidAt?: Date | string | null
   createdAt?: Date | string
@@ -396,6 +410,7 @@ export type OrderItemUpdateInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusFieldUpdateOperationsInput | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includesTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -413,6 +428,7 @@ export type OrderItemUncheckedUpdateInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusFieldUpdateOperationsInput | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includesTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -428,6 +444,7 @@ export type OrderItemCreateManyInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.OrderItemStatus
   isTakeaway?: boolean
+  includesTaper?: boolean
   readyAt?: Date | string | null
   paidAt?: Date | string | null
   createdAt?: Date | string
@@ -441,6 +458,7 @@ export type OrderItemUpdateManyMutationInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusFieldUpdateOperationsInput | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includesTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -456,6 +474,7 @@ export type OrderItemUncheckedUpdateManyInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusFieldUpdateOperationsInput | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includesTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -481,6 +500,7 @@ export type OrderItemCountOrderByAggregateInput = {
   subtotal?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isTakeaway?: Prisma.SortOrder
+  includesTaper?: Prisma.SortOrder
   readyAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -502,6 +522,7 @@ export type OrderItemMaxOrderByAggregateInput = {
   subtotal?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isTakeaway?: Prisma.SortOrder
+  includesTaper?: Prisma.SortOrder
   readyAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -517,6 +538,7 @@ export type OrderItemMinOrderByAggregateInput = {
   subtotal?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isTakeaway?: Prisma.SortOrder
+  includesTaper?: Prisma.SortOrder
   readyAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -624,6 +646,7 @@ export type OrderItemCreateWithoutMenuItemInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.OrderItemStatus
   isTakeaway?: boolean
+  includesTaper?: boolean
   readyAt?: Date | string | null
   paidAt?: Date | string | null
   createdAt?: Date | string
@@ -639,6 +662,7 @@ export type OrderItemUncheckedCreateWithoutMenuItemInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.OrderItemStatus
   isTakeaway?: boolean
+  includesTaper?: boolean
   readyAt?: Date | string | null
   paidAt?: Date | string | null
   createdAt?: Date | string
@@ -683,6 +707,7 @@ export type OrderItemScalarWhereInput = {
   subtotal?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusFilter<"OrderItem"> | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolFilter<"OrderItem"> | boolean
+  includesTaper?: Prisma.BoolFilter<"OrderItem"> | boolean
   readyAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
@@ -696,6 +721,7 @@ export type OrderItemCreateWithoutOrderInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.OrderItemStatus
   isTakeaway?: boolean
+  includesTaper?: boolean
   readyAt?: Date | string | null
   paidAt?: Date | string | null
   createdAt?: Date | string
@@ -711,6 +737,7 @@ export type OrderItemUncheckedCreateWithoutOrderInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.OrderItemStatus
   isTakeaway?: boolean
+  includesTaper?: boolean
   readyAt?: Date | string | null
   paidAt?: Date | string | null
   createdAt?: Date | string
@@ -751,6 +778,7 @@ export type OrderItemCreateManyMenuItemInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.OrderItemStatus
   isTakeaway?: boolean
+  includesTaper?: boolean
   readyAt?: Date | string | null
   paidAt?: Date | string | null
   createdAt?: Date | string
@@ -764,6 +792,7 @@ export type OrderItemUpdateWithoutMenuItemInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusFieldUpdateOperationsInput | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includesTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -779,6 +808,7 @@ export type OrderItemUncheckedUpdateWithoutMenuItemInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusFieldUpdateOperationsInput | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includesTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -793,6 +823,7 @@ export type OrderItemUncheckedUpdateManyWithoutMenuItemInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusFieldUpdateOperationsInput | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includesTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -807,6 +838,7 @@ export type OrderItemCreateManyOrderInput = {
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.OrderItemStatus
   isTakeaway?: boolean
+  includesTaper?: boolean
   readyAt?: Date | string | null
   paidAt?: Date | string | null
   createdAt?: Date | string
@@ -820,6 +852,7 @@ export type OrderItemUpdateWithoutOrderInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusFieldUpdateOperationsInput | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includesTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -835,6 +868,7 @@ export type OrderItemUncheckedUpdateWithoutOrderInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusFieldUpdateOperationsInput | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includesTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -849,6 +883,7 @@ export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumOrderItemStatusFieldUpdateOperationsInput | $Enums.OrderItemStatus
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includesTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -866,6 +901,7 @@ export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   subtotal?: boolean
   status?: boolean
   isTakeaway?: boolean
+  includesTaper?: boolean
   readyAt?: boolean
   paidAt?: boolean
   createdAt?: boolean
@@ -883,6 +919,7 @@ export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   subtotal?: boolean
   status?: boolean
   isTakeaway?: boolean
+  includesTaper?: boolean
   readyAt?: boolean
   paidAt?: boolean
   createdAt?: boolean
@@ -900,6 +937,7 @@ export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   subtotal?: boolean
   status?: boolean
   isTakeaway?: boolean
+  includesTaper?: boolean
   readyAt?: boolean
   paidAt?: boolean
   createdAt?: boolean
@@ -917,13 +955,14 @@ export type OrderItemSelectScalar = {
   subtotal?: boolean
   status?: boolean
   isTakeaway?: boolean
+  includesTaper?: boolean
   readyAt?: boolean
   paidAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "menuItemId" | "quantity" | "unitPrice" | "subtotal" | "status" | "isTakeaway" | "readyAt" | "paidAt" | "createdAt" | "updatedAt", ExtArgs["result"]["orderItem"]>
+export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "menuItemId" | "quantity" | "unitPrice" | "subtotal" | "status" | "isTakeaway" | "includesTaper" | "readyAt" | "paidAt" | "createdAt" | "updatedAt", ExtArgs["result"]["orderItem"]>
 export type OrderItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   menuItem?: boolean | Prisma.MenuItemDefaultArgs<ExtArgs>
@@ -952,6 +991,7 @@ export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     subtotal: runtime.Decimal
     status: $Enums.OrderItemStatus
     isTakeaway: boolean
+    includesTaper: boolean
     readyAt: Date | null
     paidAt: Date | null
     createdAt: Date
@@ -1389,6 +1429,7 @@ export interface OrderItemFieldRefs {
   readonly subtotal: Prisma.FieldRef<"OrderItem", 'Decimal'>
   readonly status: Prisma.FieldRef<"OrderItem", 'OrderItemStatus'>
   readonly isTakeaway: Prisma.FieldRef<"OrderItem", 'Boolean'>
+  readonly includesTaper: Prisma.FieldRef<"OrderItem", 'Boolean'>
   readonly readyAt: Prisma.FieldRef<"OrderItem", 'DateTime'>
   readonly paidAt: Prisma.FieldRef<"OrderItem", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"OrderItem", 'DateTime'>

@@ -395,7 +395,8 @@ export const ModelName = {
   SupplyCategory: 'SupplyCategory',
   Supply: 'Supply',
   RecipeItem: 'RecipeItem',
-  Incident: 'Incident'
+  Incident: 'Incident',
+  BusinessSettings: 'BusinessSettings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -411,7 +412,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "category" | "menuItem" | "diningTable" | "user" | "order" | "orderItem" | "dailyClosure" | "payment" | "supplyCategory" | "supply" | "recipeItem" | "incident"
+    modelProps: "category" | "menuItem" | "diningTable" | "user" | "order" | "orderItem" | "dailyClosure" | "payment" | "supplyCategory" | "supply" | "recipeItem" | "incident" | "businessSettings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1303,6 +1304,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    BusinessSettings: {
+      payload: Prisma.$BusinessSettingsPayload<ExtArgs>
+      fields: Prisma.BusinessSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BusinessSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BusinessSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.BusinessSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BusinessSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.BusinessSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.BusinessSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.BusinessSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BusinessSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.BusinessSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessSettingsPayload>
+        }
+        update: {
+          args: Prisma.BusinessSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.BusinessSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BusinessSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BusinessSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.BusinessSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BusinessSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.BusinessSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBusinessSettings>
+        }
+        groupBy: {
+          args: Prisma.BusinessSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BusinessSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BusinessSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BusinessSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1387,6 +1462,7 @@ export const UserScalarFieldEnum = {
   id: 'id',
   fullName: 'fullName',
   username: 'username',
+  email: 'email',
   passwordHash: 'passwordHash',
   role: 'role',
   status: 'status',
@@ -1425,6 +1501,7 @@ export const OrderItemScalarFieldEnum = {
   subtotal: 'subtotal',
   status: 'status',
   isTakeaway: 'isTakeaway',
+  includesTaper: 'includesTaper',
   readyAt: 'readyAt',
   paidAt: 'paidAt',
   createdAt: 'createdAt',
@@ -1459,12 +1536,18 @@ export const PaymentScalarFieldEnum = {
   method: 'method',
   mode: 'mode',
   documentType: 'documentType',
+  documentNumber: 'documentNumber',
   customerDocument: 'customerDocument',
   customerName: 'customerName',
   customerEmail: 'customerEmail',
   isTakeaway: 'isTakeaway',
   pdfPath: 'pdfPath',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  status: 'status',
+  provider: 'provider',
+  providerPreferenceId: 'providerPreferenceId',
+  providerPaymentId: 'providerPaymentId',
+  pendingItemIds: 'pendingItemIds'
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
@@ -1521,6 +1604,17 @@ export const IncidentScalarFieldEnum = {
 } as const
 
 export type IncidentScalarFieldEnum = (typeof IncidentScalarFieldEnum)[keyof typeof IncidentScalarFieldEnum]
+
+
+export const BusinessSettingsScalarFieldEnum = {
+  id: 'id',
+  paymentQrUrl: 'paymentQrUrl',
+  nextBoletaNumber: 'nextBoletaNumber',
+  nextFacturaNumber: 'nextFacturaNumber',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BusinessSettingsScalarFieldEnum = (typeof BusinessSettingsScalarFieldEnum)[keyof typeof BusinessSettingsScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1704,20 +1798,6 @@ export type ListEnumOrderItemStatusFieldRefInput<$PrismaModel> = FieldRefInputTy
 
 
 /**
- * Reference to a field of type 'SupplyUnit'
- */
-export type EnumSupplyUnitFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupplyUnit'>
-    
-
-
-/**
- * Reference to a field of type 'SupplyUnit[]'
- */
-export type ListEnumSupplyUnitFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupplyUnit[]'>
-    
-
-
-/**
  * Reference to a field of type 'Json'
  */
 export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -1728,6 +1808,20 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'SupplyUnit'
+ */
+export type EnumSupplyUnitFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupplyUnit'>
+    
+
+
+/**
+ * Reference to a field of type 'SupplyUnit[]'
+ */
+export type ListEnumSupplyUnitFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupplyUnit[]'>
     
 
 
@@ -1866,6 +1960,7 @@ export type GlobalOmitConfig = {
   supply?: Prisma.SupplyOmit
   recipeItem?: Prisma.RecipeItemOmit
   incident?: Prisma.IncidentOmit
+  businessSettings?: Prisma.BusinessSettingsOmit
 }
 
 /* Types for Logging */

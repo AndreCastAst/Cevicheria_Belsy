@@ -78,31 +78,28 @@ body { font-family: 'Inter', sans-serif; }
 <div class="p-3 flex-1 space-y-4">
 <div class="space-y-0.5">
 <p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Caja</p>
-<a href="../Cajero/Had-01_cobro-mesas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors bg-secondary-container text-on-secondary-container">
-<span class="material-symbols-outlined text-[20px]">point_of_sale</span>
+<a href="Had-01_cobro-mesas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors bg-secondary-container text-on-secondary-container">
+<span class="material-symbols-outlined text-[20px]">payments</span>
 <span class="font-label-lg text-label-lg">Cobro de Mesas</span>
 </a>
-</div>
-<div class="space-y-0.5">
-<p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Admin</p>
 <a href="Had-02_administracion-menu.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">restaurant_menu</span>
 <span class="font-label-lg text-label-lg">Administración del Menú</span>
 </a>
-</div>
-<div class="space-y-0.5">
-
 <a href="Had-03_gestion-usuarios.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
 <span class="font-label-lg text-label-lg">Gestión de Usuarios</span>
 </a>
-<a href="Had-04_reportes-ventas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">bar_chart</span>
-<span class="font-label-lg text-label-lg">Reportes de Ventas</span>
-</a>
 <a href="Had-07_historial-pagos.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">receipt_long</span>
 <span class="font-label-lg text-label-lg">Historial de Pagos</span>
+</a>
+</div>
+<div class="space-y-0.5">
+<p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Almacenamiento</p>
+<a href="Had-05_control-almacen.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+<span class="font-label-lg text-label-lg">Control de Almacén</span>
 </a>
 <a href="ver_cocina_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">skillet</span>
@@ -111,6 +108,17 @@ body { font-family: 'Inter', sans-serif; }
 <a href="ver_mapa_mesas_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">table_restaurant</span>
 <span class="font-label-lg text-label-lg">Mapa de Mesas</span>
+</a>
+</div>
+<div class="space-y-0.5">
+<p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Reportes</p>
+<a href="Had-04_reportes-ventas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span class="font-label-lg text-label-lg">Reportes de Ventas</span>
+</a>
+<a href="Had-08_graficas-estadisticas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">query_stats</span>
+<span class="font-label-lg text-label-lg">Gráficas y Estadísticas</span>
 </a>
 </div>
 </div>
@@ -135,11 +143,17 @@ body { font-family: 'Inter', sans-serif; }
 </section>
 
 <section class="hidden max-w-container-max mx-auto" id="checkout-detail">
-<div class="mb-gutter flex items-center gap-4">
+<div class="mb-gutter flex items-center gap-4 justify-between">
+<div class="flex items-center gap-4">
 <button class="p-2 rounded-full hover:bg-surface-container-highest" id="backBtn" type="button">
 <span class="material-symbols-outlined">arrow_back</span>
 </button>
 <h2 class="font-headline-lg text-headline-lg text-primary">Detalle de Cobro — <span id="active-entity-name">Mesa 1</span></h2>
+</div>
+<button class="hidden h-touch-target-min px-4 rounded-lg border border-error text-error font-label-lg hover:bg-error-container/30 flex items-center gap-2" id="force-release-table-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">lock_open</span>
+Liberar mesa forzosamente
+</button>
 </div>
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
 <div class="lg:col-span-5 space-y-gutter">
@@ -147,9 +161,13 @@ body { font-family: 'Inter', sans-serif; }
 <div class="flex justify-between items-start mb-4">
 <div>
 <h3 class="font-headline-md text-headline-md">Total a Pagar</h3>
-<p class="text-label-md text-on-surface-variant">Modalidad: Efectivo</p>
+<p class="text-label-md text-on-surface-variant">Modalidad: <span id="method-label-display">Efectivo</span></p>
 </div>
 <span class="font-display-lg text-display-lg text-tertiary-container" id="total-display">S/ 0.00</span>
+</div>
+<div class="mb-4 flex flex-wrap gap-2">
+<button class="flex-1 h-touch-target-min px-4 rounded-lg bg-primary text-on-primary font-label-lg" id="btn-method-cash" type="button">Efectivo</button>
+<button class="flex-1 h-touch-target-min px-4 rounded-lg border border-outline text-on-surface-variant font-label-lg hover:bg-surface-container" id="btn-method-qr" type="button">QR (Yape/Plin)</button>
 </div>
 <div id="paid-info" class="hidden mb-4 p-3 rounded-lg bg-secondary-container/20 border border-secondary/20">
 <p class="text-label-md text-secondary font-bold uppercase">Pagos parciales registrados</p>
@@ -167,16 +185,25 @@ body { font-family: 'Inter', sans-serif; }
 <input class="w-full h-touch-target rounded-lg border-outline bg-surface-container-low text-headline-md px-4" id="amount-input" readonly step="0.01" type="number">
 <p class="text-label-md text-on-surface-variant mt-1" id="amount-hint">Se calcula según los ítems seleccionados.</p>
 </div>
+<div id="cash-payment-fields">
 <div>
 <label class="block font-label-lg text-label-lg mb-2 text-on-surface-variant" for="cash-received">Efectivo recibido</label>
 <input class="w-full h-touch-target rounded-lg border-outline focus:border-primary focus:ring-1 focus:ring-primary text-headline-md px-4 bg-surface" id="cash-received" placeholder="0.00" step="0.01" type="number">
 </div>
-<div class="bg-secondary-container/20 p-4 rounded-lg flex justify-between items-center border border-secondary/20" id="change-box">
+<div class="bg-secondary-container/20 p-4 rounded-lg flex justify-between items-center border border-secondary/20 mt-4" id="change-box">
 <div>
 <span class="block text-label-md text-secondary uppercase font-bold">Vuelto</span>
 <span class="font-headline-md text-headline-md text-secondary" id="change-display">S/ 0.00</span>
 </div>
 <span class="material-symbols-outlined text-3xl text-secondary">payments</span>
+</div>
+</div>
+<div class="hidden bg-surface-container-high p-4 rounded-lg flex flex-col items-center gap-3 text-center" id="qr-payment-fields">
+<span class="hidden material-symbols-outlined text-6xl text-primary" id="qr-placeholder-icon">qr_code_2</span>
+<img class="hidden w-40 h-40 object-contain rounded-lg bg-white p-2 border border-outline-variant" id="qr-real-image" alt="QR de pago del negocio">
+<p class="font-label-lg text-label-lg">Escanea el QR del negocio y transfiere <span class="font-bold" id="qr-amount-display">S/ 0.00</span></p>
+<p class="text-label-md text-on-surface-variant">Confirma el pago manualmente al recibir la notificación de la transferencia.</p>
+<p class="hidden text-label-md text-error" id="qr-missing-hint">No se ha configurado el QR del negocio. Ve a Administración de Menú &gt; QR de pago para subirlo.</p>
 </div>
 </div>
 <div class="space-y-4">
@@ -232,6 +259,38 @@ Volver al selector
 Descargar comprobante PDF
 </a>
 <button class="w-full h-touch-target bg-primary text-on-primary rounded-lg font-label-lg" id="success-close-btn" type="button">Volver al selector</button>
+</div>
+</div>
+
+<!-- Had-09: modal de confirmación para liberar mesa forzosamente sin cobrar -->
+<div class="fixed inset-0 bg-black/40 z-[110] hidden items-center justify-center p-4" id="force-release-modal">
+<div class="bg-surface-container-lowest rounded-xl p-gutter max-w-md w-full shadow-2xl space-y-4">
+<h3 class="font-headline-md text-headline-md text-error">Liberar mesa sin cobro</h3>
+<p class="text-body-md text-on-surface-variant">Esta acción libera la mesa sin registrar pago y se guarda como pérdida en el historial de incidencias. ¿Confirmar?</p>
+<div>
+<label class="block font-label-lg text-label-lg mb-2 text-on-surface-variant" for="force-release-reason">Motivo (opcional)</label>
+<input class="w-full h-touch-target rounded-lg border-outline focus:border-primary focus:ring-1 focus:ring-primary px-4" id="force-release-reason" placeholder="Ej. plato mal servido, fuga, etc." type="text">
+</div>
+<div class="flex gap-3">
+<button class="flex-1 h-touch-target bg-error text-on-error rounded-lg font-label-lg" id="force-release-confirm-btn" type="button">Sí, liberar sin cobro</button>
+<button class="flex-1 h-touch-target border border-outline-variant text-on-surface-variant rounded-lg font-label-lg" id="force-release-cancel-btn" type="button">Cancelar</button>
+</div>
+</div>
+</div>
+
+<!-- Had-09: modal de confirmación para cancelar un ítem sin cobrar -->
+<div class="fixed inset-0 bg-black/40 z-[110] hidden items-center justify-center p-4" id="cancel-item-modal">
+<div class="bg-surface-container-lowest rounded-xl p-gutter max-w-md w-full shadow-2xl space-y-4">
+<h3 class="font-headline-md text-headline-md text-error">Cancelar ítem sin cobro</h3>
+<p class="text-body-md text-on-surface-variant" id="cancel-item-message"></p>
+<div>
+<label class="block font-label-lg text-label-lg mb-2 text-on-surface-variant" for="cancel-item-reason">Motivo (opcional)</label>
+<input class="w-full h-touch-target rounded-lg border-outline focus:border-primary focus:ring-1 focus:ring-primary px-4" id="cancel-item-reason" placeholder="Ej. plato mal servido, fuga, etc." type="text">
+</div>
+<div class="flex gap-3">
+<button class="flex-1 h-touch-target bg-error text-on-error rounded-lg font-label-lg" id="cancel-item-confirm-btn" type="button">Sí, cancelar sin cobro</button>
+<button class="flex-1 h-touch-target border border-outline-variant text-on-surface-variant rounded-lg font-label-lg" id="cancel-item-cancel-btn" type="button">Cerrar</button>
+</div>
 </div>
 </div>
 

@@ -51,12 +51,17 @@ export type PaymentMinAggregateOutputType = {
   method: string | null
   mode: string | null
   documentType: string | null
+  documentNumber: string | null
   customerDocument: string | null
   customerName: string | null
   customerEmail: string | null
   isTakeaway: boolean | null
   pdfPath: string | null
   createdAt: Date | null
+  status: string | null
+  provider: string | null
+  providerPreferenceId: string | null
+  providerPaymentId: string | null
 }
 
 export type PaymentMaxAggregateOutputType = {
@@ -70,12 +75,17 @@ export type PaymentMaxAggregateOutputType = {
   method: string | null
   mode: string | null
   documentType: string | null
+  documentNumber: string | null
   customerDocument: string | null
   customerName: string | null
   customerEmail: string | null
   isTakeaway: boolean | null
   pdfPath: string | null
   createdAt: Date | null
+  status: string | null
+  provider: string | null
+  providerPreferenceId: string | null
+  providerPaymentId: string | null
 }
 
 export type PaymentCountAggregateOutputType = {
@@ -89,12 +99,18 @@ export type PaymentCountAggregateOutputType = {
   method: number
   mode: number
   documentType: number
+  documentNumber: number
   customerDocument: number
   customerName: number
   customerEmail: number
   isTakeaway: number
   pdfPath: number
   createdAt: number
+  status: number
+  provider: number
+  providerPreferenceId: number
+  providerPaymentId: number
+  pendingItemIds: number
   _all: number
 }
 
@@ -124,12 +140,17 @@ export type PaymentMinAggregateInputType = {
   method?: true
   mode?: true
   documentType?: true
+  documentNumber?: true
   customerDocument?: true
   customerName?: true
   customerEmail?: true
   isTakeaway?: true
   pdfPath?: true
   createdAt?: true
+  status?: true
+  provider?: true
+  providerPreferenceId?: true
+  providerPaymentId?: true
 }
 
 export type PaymentMaxAggregateInputType = {
@@ -143,12 +164,17 @@ export type PaymentMaxAggregateInputType = {
   method?: true
   mode?: true
   documentType?: true
+  documentNumber?: true
   customerDocument?: true
   customerName?: true
   customerEmail?: true
   isTakeaway?: true
   pdfPath?: true
   createdAt?: true
+  status?: true
+  provider?: true
+  providerPreferenceId?: true
+  providerPaymentId?: true
 }
 
 export type PaymentCountAggregateInputType = {
@@ -162,12 +188,18 @@ export type PaymentCountAggregateInputType = {
   method?: true
   mode?: true
   documentType?: true
+  documentNumber?: true
   customerDocument?: true
   customerName?: true
   customerEmail?: true
   isTakeaway?: true
   pdfPath?: true
   createdAt?: true
+  status?: true
+  provider?: true
+  providerPreferenceId?: true
+  providerPaymentId?: true
+  pendingItemIds?: true
   _all?: true
 }
 
@@ -268,12 +300,18 @@ export type PaymentGroupByOutputType = {
   method: string
   mode: string
   documentType: string | null
+  documentNumber: string | null
   customerDocument: string | null
   customerName: string | null
   customerEmail: string | null
   isTakeaway: boolean
   pdfPath: string | null
   createdAt: Date
+  status: string
+  provider: string | null
+  providerPreferenceId: string | null
+  providerPaymentId: string | null
+  pendingItemIds: runtime.JsonValue | null
   _count: PaymentCountAggregateOutputType | null
   _avg: PaymentAvgAggregateOutputType | null
   _sum: PaymentSumAggregateOutputType | null
@@ -310,12 +348,18 @@ export type PaymentWhereInput = {
   method?: Prisma.StringFilter<"Payment"> | string
   mode?: Prisma.StringFilter<"Payment"> | string
   documentType?: Prisma.StringNullableFilter<"Payment"> | string | null
+  documentNumber?: Prisma.StringNullableFilter<"Payment"> | string | null
   customerDocument?: Prisma.StringNullableFilter<"Payment"> | string | null
   customerName?: Prisma.StringNullableFilter<"Payment"> | string | null
   customerEmail?: Prisma.StringNullableFilter<"Payment"> | string | null
   isTakeaway?: Prisma.BoolFilter<"Payment"> | boolean
   pdfPath?: Prisma.StringNullableFilter<"Payment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
+  status?: Prisma.StringFilter<"Payment"> | string
+  provider?: Prisma.StringNullableFilter<"Payment"> | string | null
+  providerPreferenceId?: Prisma.StringNullableFilter<"Payment"> | string | null
+  providerPaymentId?: Prisma.StringNullableFilter<"Payment"> | string | null
+  pendingItemIds?: Prisma.JsonNullableFilter<"Payment">
   order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
   table?: Prisma.XOR<Prisma.DiningTableNullableScalarRelationFilter, Prisma.DiningTableWhereInput> | null
   receivedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -332,12 +376,18 @@ export type PaymentOrderByWithRelationInput = {
   method?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   documentType?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   customerDocument?: Prisma.SortOrderInput | Prisma.SortOrder
   customerName?: Prisma.SortOrderInput | Prisma.SortOrder
   customerEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   isTakeaway?: Prisma.SortOrder
   pdfPath?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  provider?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerPreferenceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerPaymentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  pendingItemIds?: Prisma.SortOrderInput | Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
   table?: Prisma.DiningTableOrderByWithRelationInput
   receivedBy?: Prisma.UserOrderByWithRelationInput
@@ -345,6 +395,7 @@ export type PaymentOrderByWithRelationInput = {
 
 export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  providerPaymentId?: string
   AND?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[]
   OR?: Prisma.PaymentWhereInput[]
   NOT?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[]
@@ -357,16 +408,21 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   method?: Prisma.StringFilter<"Payment"> | string
   mode?: Prisma.StringFilter<"Payment"> | string
   documentType?: Prisma.StringNullableFilter<"Payment"> | string | null
+  documentNumber?: Prisma.StringNullableFilter<"Payment"> | string | null
   customerDocument?: Prisma.StringNullableFilter<"Payment"> | string | null
   customerName?: Prisma.StringNullableFilter<"Payment"> | string | null
   customerEmail?: Prisma.StringNullableFilter<"Payment"> | string | null
   isTakeaway?: Prisma.BoolFilter<"Payment"> | boolean
   pdfPath?: Prisma.StringNullableFilter<"Payment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
+  status?: Prisma.StringFilter<"Payment"> | string
+  provider?: Prisma.StringNullableFilter<"Payment"> | string | null
+  providerPreferenceId?: Prisma.StringNullableFilter<"Payment"> | string | null
+  pendingItemIds?: Prisma.JsonNullableFilter<"Payment">
   order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
   table?: Prisma.XOR<Prisma.DiningTableNullableScalarRelationFilter, Prisma.DiningTableWhereInput> | null
   receivedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id">
+}, "id" | "providerPaymentId">
 
 export type PaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -379,12 +435,18 @@ export type PaymentOrderByWithAggregationInput = {
   method?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   documentType?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   customerDocument?: Prisma.SortOrderInput | Prisma.SortOrder
   customerName?: Prisma.SortOrderInput | Prisma.SortOrder
   customerEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   isTakeaway?: Prisma.SortOrder
   pdfPath?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  provider?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerPreferenceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerPaymentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  pendingItemIds?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PaymentCountOrderByAggregateInput
   _avg?: Prisma.PaymentAvgOrderByAggregateInput
   _max?: Prisma.PaymentMaxOrderByAggregateInput
@@ -406,12 +468,18 @@ export type PaymentScalarWhereWithAggregatesInput = {
   method?: Prisma.StringWithAggregatesFilter<"Payment"> | string
   mode?: Prisma.StringWithAggregatesFilter<"Payment"> | string
   documentType?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  documentNumber?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   customerDocument?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   customerName?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   customerEmail?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   isTakeaway?: Prisma.BoolWithAggregatesFilter<"Payment"> | boolean
   pdfPath?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Payment"> | Date | string
+  status?: Prisma.StringWithAggregatesFilter<"Payment"> | string
+  provider?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  providerPreferenceId?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  providerPaymentId?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  pendingItemIds?: Prisma.JsonNullableWithAggregatesFilter<"Payment">
 }
 
 export type PaymentCreateInput = {
@@ -422,12 +490,18 @@ export type PaymentCreateInput = {
   method: string
   mode: string
   documentType?: string | null
+  documentNumber?: string | null
   customerDocument?: string | null
   customerName?: string | null
   customerEmail?: string | null
   isTakeaway?: boolean
   pdfPath?: string | null
   createdAt?: Date | string
+  status?: string
+  provider?: string | null
+  providerPreferenceId?: string | null
+  providerPaymentId?: string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   order?: Prisma.OrderCreateNestedOneWithoutPaymentsInput
   table?: Prisma.DiningTableCreateNestedOneWithoutPaymentsInput
   receivedBy: Prisma.UserCreateNestedOneWithoutPaymentsInput
@@ -444,12 +518,18 @@ export type PaymentUncheckedCreateInput = {
   method: string
   mode: string
   documentType?: string | null
+  documentNumber?: string | null
   customerDocument?: string | null
   customerName?: string | null
   customerEmail?: string | null
   isTakeaway?: boolean
   pdfPath?: string | null
   createdAt?: Date | string
+  status?: string
+  provider?: string | null
+  providerPreferenceId?: string | null
+  providerPaymentId?: string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentUpdateInput = {
@@ -460,12 +540,18 @@ export type PaymentUpdateInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pdfPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPreferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   order?: Prisma.OrderUpdateOneWithoutPaymentsNestedInput
   table?: Prisma.DiningTableUpdateOneWithoutPaymentsNestedInput
   receivedBy?: Prisma.UserUpdateOneRequiredWithoutPaymentsNestedInput
@@ -482,12 +568,18 @@ export type PaymentUncheckedUpdateInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pdfPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPreferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentCreateManyInput = {
@@ -501,12 +593,18 @@ export type PaymentCreateManyInput = {
   method: string
   mode: string
   documentType?: string | null
+  documentNumber?: string | null
   customerDocument?: string | null
   customerName?: string | null
   customerEmail?: string | null
   isTakeaway?: boolean
   pdfPath?: string | null
   createdAt?: Date | string
+  status?: string
+  provider?: string | null
+  providerPreferenceId?: string | null
+  providerPaymentId?: string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentUpdateManyMutationInput = {
@@ -517,12 +615,18 @@ export type PaymentUpdateManyMutationInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pdfPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPreferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentUncheckedUpdateManyInput = {
@@ -536,12 +640,18 @@ export type PaymentUncheckedUpdateManyInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pdfPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPreferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentListRelationFilter = {
@@ -565,12 +675,18 @@ export type PaymentCountOrderByAggregateInput = {
   method?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   documentType?: Prisma.SortOrder
+  documentNumber?: Prisma.SortOrder
   customerDocument?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerEmail?: Prisma.SortOrder
   isTakeaway?: Prisma.SortOrder
   pdfPath?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  providerPreferenceId?: Prisma.SortOrder
+  providerPaymentId?: Prisma.SortOrder
+  pendingItemIds?: Prisma.SortOrder
 }
 
 export type PaymentAvgOrderByAggregateInput = {
@@ -591,12 +707,17 @@ export type PaymentMaxOrderByAggregateInput = {
   method?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   documentType?: Prisma.SortOrder
+  documentNumber?: Prisma.SortOrder
   customerDocument?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerEmail?: Prisma.SortOrder
   isTakeaway?: Prisma.SortOrder
   pdfPath?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  providerPreferenceId?: Prisma.SortOrder
+  providerPaymentId?: Prisma.SortOrder
 }
 
 export type PaymentMinOrderByAggregateInput = {
@@ -610,12 +731,17 @@ export type PaymentMinOrderByAggregateInput = {
   method?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   documentType?: Prisma.SortOrder
+  documentNumber?: Prisma.SortOrder
   customerDocument?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerEmail?: Prisma.SortOrder
   isTakeaway?: Prisma.SortOrder
   pdfPath?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  providerPreferenceId?: Prisma.SortOrder
+  providerPaymentId?: Prisma.SortOrder
 }
 
 export type PaymentSumOrderByAggregateInput = {
@@ -759,12 +885,18 @@ export type PaymentCreateWithoutTableInput = {
   method: string
   mode: string
   documentType?: string | null
+  documentNumber?: string | null
   customerDocument?: string | null
   customerName?: string | null
   customerEmail?: string | null
   isTakeaway?: boolean
   pdfPath?: string | null
   createdAt?: Date | string
+  status?: string
+  provider?: string | null
+  providerPreferenceId?: string | null
+  providerPaymentId?: string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   order?: Prisma.OrderCreateNestedOneWithoutPaymentsInput
   receivedBy: Prisma.UserCreateNestedOneWithoutPaymentsInput
 }
@@ -779,12 +911,18 @@ export type PaymentUncheckedCreateWithoutTableInput = {
   method: string
   mode: string
   documentType?: string | null
+  documentNumber?: string | null
   customerDocument?: string | null
   customerName?: string | null
   customerEmail?: string | null
   isTakeaway?: boolean
   pdfPath?: string | null
   createdAt?: Date | string
+  status?: string
+  provider?: string | null
+  providerPreferenceId?: string | null
+  providerPaymentId?: string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentCreateOrConnectWithoutTableInput = {
@@ -827,12 +965,18 @@ export type PaymentScalarWhereInput = {
   method?: Prisma.StringFilter<"Payment"> | string
   mode?: Prisma.StringFilter<"Payment"> | string
   documentType?: Prisma.StringNullableFilter<"Payment"> | string | null
+  documentNumber?: Prisma.StringNullableFilter<"Payment"> | string | null
   customerDocument?: Prisma.StringNullableFilter<"Payment"> | string | null
   customerName?: Prisma.StringNullableFilter<"Payment"> | string | null
   customerEmail?: Prisma.StringNullableFilter<"Payment"> | string | null
   isTakeaway?: Prisma.BoolFilter<"Payment"> | boolean
   pdfPath?: Prisma.StringNullableFilter<"Payment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
+  status?: Prisma.StringFilter<"Payment"> | string
+  provider?: Prisma.StringNullableFilter<"Payment"> | string | null
+  providerPreferenceId?: Prisma.StringNullableFilter<"Payment"> | string | null
+  providerPaymentId?: Prisma.StringNullableFilter<"Payment"> | string | null
+  pendingItemIds?: Prisma.JsonNullableFilter<"Payment">
 }
 
 export type PaymentCreateWithoutReceivedByInput = {
@@ -843,12 +987,18 @@ export type PaymentCreateWithoutReceivedByInput = {
   method: string
   mode: string
   documentType?: string | null
+  documentNumber?: string | null
   customerDocument?: string | null
   customerName?: string | null
   customerEmail?: string | null
   isTakeaway?: boolean
   pdfPath?: string | null
   createdAt?: Date | string
+  status?: string
+  provider?: string | null
+  providerPreferenceId?: string | null
+  providerPaymentId?: string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   order?: Prisma.OrderCreateNestedOneWithoutPaymentsInput
   table?: Prisma.DiningTableCreateNestedOneWithoutPaymentsInput
 }
@@ -863,12 +1013,18 @@ export type PaymentUncheckedCreateWithoutReceivedByInput = {
   method: string
   mode: string
   documentType?: string | null
+  documentNumber?: string | null
   customerDocument?: string | null
   customerName?: string | null
   customerEmail?: string | null
   isTakeaway?: boolean
   pdfPath?: string | null
   createdAt?: Date | string
+  status?: string
+  provider?: string | null
+  providerPreferenceId?: string | null
+  providerPaymentId?: string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentCreateOrConnectWithoutReceivedByInput = {
@@ -905,12 +1061,18 @@ export type PaymentCreateWithoutOrderInput = {
   method: string
   mode: string
   documentType?: string | null
+  documentNumber?: string | null
   customerDocument?: string | null
   customerName?: string | null
   customerEmail?: string | null
   isTakeaway?: boolean
   pdfPath?: string | null
   createdAt?: Date | string
+  status?: string
+  provider?: string | null
+  providerPreferenceId?: string | null
+  providerPaymentId?: string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   table?: Prisma.DiningTableCreateNestedOneWithoutPaymentsInput
   receivedBy: Prisma.UserCreateNestedOneWithoutPaymentsInput
 }
@@ -925,12 +1087,18 @@ export type PaymentUncheckedCreateWithoutOrderInput = {
   method: string
   mode: string
   documentType?: string | null
+  documentNumber?: string | null
   customerDocument?: string | null
   customerName?: string | null
   customerEmail?: string | null
   isTakeaway?: boolean
   pdfPath?: string | null
   createdAt?: Date | string
+  status?: string
+  provider?: string | null
+  providerPreferenceId?: string | null
+  providerPaymentId?: string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentCreateOrConnectWithoutOrderInput = {
@@ -969,12 +1137,18 @@ export type PaymentCreateManyTableInput = {
   method: string
   mode: string
   documentType?: string | null
+  documentNumber?: string | null
   customerDocument?: string | null
   customerName?: string | null
   customerEmail?: string | null
   isTakeaway?: boolean
   pdfPath?: string | null
   createdAt?: Date | string
+  status?: string
+  provider?: string | null
+  providerPreferenceId?: string | null
+  providerPaymentId?: string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentUpdateWithoutTableInput = {
@@ -985,12 +1159,18 @@ export type PaymentUpdateWithoutTableInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pdfPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPreferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   order?: Prisma.OrderUpdateOneWithoutPaymentsNestedInput
   receivedBy?: Prisma.UserUpdateOneRequiredWithoutPaymentsNestedInput
 }
@@ -1005,12 +1185,18 @@ export type PaymentUncheckedUpdateWithoutTableInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pdfPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPreferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentUncheckedUpdateManyWithoutTableInput = {
@@ -1023,12 +1209,18 @@ export type PaymentUncheckedUpdateManyWithoutTableInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pdfPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPreferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentCreateManyReceivedByInput = {
@@ -1041,12 +1233,18 @@ export type PaymentCreateManyReceivedByInput = {
   method: string
   mode: string
   documentType?: string | null
+  documentNumber?: string | null
   customerDocument?: string | null
   customerName?: string | null
   customerEmail?: string | null
   isTakeaway?: boolean
   pdfPath?: string | null
   createdAt?: Date | string
+  status?: string
+  provider?: string | null
+  providerPreferenceId?: string | null
+  providerPaymentId?: string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentUpdateWithoutReceivedByInput = {
@@ -1057,12 +1255,18 @@ export type PaymentUpdateWithoutReceivedByInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pdfPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPreferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   order?: Prisma.OrderUpdateOneWithoutPaymentsNestedInput
   table?: Prisma.DiningTableUpdateOneWithoutPaymentsNestedInput
 }
@@ -1077,12 +1281,18 @@ export type PaymentUncheckedUpdateWithoutReceivedByInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pdfPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPreferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentUncheckedUpdateManyWithoutReceivedByInput = {
@@ -1095,12 +1305,18 @@ export type PaymentUncheckedUpdateManyWithoutReceivedByInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pdfPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPreferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentCreateManyOrderInput = {
@@ -1113,12 +1329,18 @@ export type PaymentCreateManyOrderInput = {
   method: string
   mode: string
   documentType?: string | null
+  documentNumber?: string | null
   customerDocument?: string | null
   customerName?: string | null
   customerEmail?: string | null
   isTakeaway?: boolean
   pdfPath?: string | null
   createdAt?: Date | string
+  status?: string
+  provider?: string | null
+  providerPreferenceId?: string | null
+  providerPaymentId?: string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentUpdateWithoutOrderInput = {
@@ -1129,12 +1351,18 @@ export type PaymentUpdateWithoutOrderInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pdfPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPreferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   table?: Prisma.DiningTableUpdateOneWithoutPaymentsNestedInput
   receivedBy?: Prisma.UserUpdateOneRequiredWithoutPaymentsNestedInput
 }
@@ -1149,12 +1377,18 @@ export type PaymentUncheckedUpdateWithoutOrderInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pdfPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPreferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type PaymentUncheckedUpdateManyWithoutOrderInput = {
@@ -1167,12 +1401,18 @@ export type PaymentUncheckedUpdateManyWithoutOrderInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.StringFieldUpdateOperationsInput | string
   documentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerDocument?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isTakeaway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pdfPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPreferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingItemIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 
@@ -1188,12 +1428,18 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   method?: boolean
   mode?: boolean
   documentType?: boolean
+  documentNumber?: boolean
   customerDocument?: boolean
   customerName?: boolean
   customerEmail?: boolean
   isTakeaway?: boolean
   pdfPath?: boolean
   createdAt?: boolean
+  status?: boolean
+  provider?: boolean
+  providerPreferenceId?: boolean
+  providerPaymentId?: boolean
+  pendingItemIds?: boolean
   order?: boolean | Prisma.Payment$orderArgs<ExtArgs>
   table?: boolean | Prisma.Payment$tableArgs<ExtArgs>
   receivedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1210,12 +1456,18 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   method?: boolean
   mode?: boolean
   documentType?: boolean
+  documentNumber?: boolean
   customerDocument?: boolean
   customerName?: boolean
   customerEmail?: boolean
   isTakeaway?: boolean
   pdfPath?: boolean
   createdAt?: boolean
+  status?: boolean
+  provider?: boolean
+  providerPreferenceId?: boolean
+  providerPaymentId?: boolean
+  pendingItemIds?: boolean
   order?: boolean | Prisma.Payment$orderArgs<ExtArgs>
   table?: boolean | Prisma.Payment$tableArgs<ExtArgs>
   receivedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1232,12 +1484,18 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   method?: boolean
   mode?: boolean
   documentType?: boolean
+  documentNumber?: boolean
   customerDocument?: boolean
   customerName?: boolean
   customerEmail?: boolean
   isTakeaway?: boolean
   pdfPath?: boolean
   createdAt?: boolean
+  status?: boolean
+  provider?: boolean
+  providerPreferenceId?: boolean
+  providerPaymentId?: boolean
+  pendingItemIds?: boolean
   order?: boolean | Prisma.Payment$orderArgs<ExtArgs>
   table?: boolean | Prisma.Payment$tableArgs<ExtArgs>
   receivedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1254,15 +1512,21 @@ export type PaymentSelectScalar = {
   method?: boolean
   mode?: boolean
   documentType?: boolean
+  documentNumber?: boolean
   customerDocument?: boolean
   customerName?: boolean
   customerEmail?: boolean
   isTakeaway?: boolean
   pdfPath?: boolean
   createdAt?: boolean
+  status?: boolean
+  provider?: boolean
+  providerPreferenceId?: boolean
+  providerPaymentId?: boolean
+  pendingItemIds?: boolean
 }
 
-export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "tableId" | "receivedById" | "amount" | "receivedAmount" | "changeAmount" | "method" | "mode" | "documentType" | "customerDocument" | "customerName" | "customerEmail" | "isTakeaway" | "pdfPath" | "createdAt", ExtArgs["result"]["payment"]>
+export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "tableId" | "receivedById" | "amount" | "receivedAmount" | "changeAmount" | "method" | "mode" | "documentType" | "documentNumber" | "customerDocument" | "customerName" | "customerEmail" | "isTakeaway" | "pdfPath" | "createdAt" | "status" | "provider" | "providerPreferenceId" | "providerPaymentId" | "pendingItemIds", ExtArgs["result"]["payment"]>
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.Payment$orderArgs<ExtArgs>
   table?: boolean | Prisma.Payment$tableArgs<ExtArgs>
@@ -1297,12 +1561,18 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     method: string
     mode: string
     documentType: string | null
+    documentNumber: string | null
     customerDocument: string | null
     customerName: string | null
     customerEmail: string | null
     isTakeaway: boolean
     pdfPath: string | null
     createdAt: Date
+    status: string
+    provider: string | null
+    providerPreferenceId: string | null
+    providerPaymentId: string | null
+    pendingItemIds: runtime.JsonValue | null
   }, ExtArgs["result"]["payment"]>
   composites: {}
 }
@@ -1739,12 +2009,18 @@ export interface PaymentFieldRefs {
   readonly method: Prisma.FieldRef<"Payment", 'String'>
   readonly mode: Prisma.FieldRef<"Payment", 'String'>
   readonly documentType: Prisma.FieldRef<"Payment", 'String'>
+  readonly documentNumber: Prisma.FieldRef<"Payment", 'String'>
   readonly customerDocument: Prisma.FieldRef<"Payment", 'String'>
   readonly customerName: Prisma.FieldRef<"Payment", 'String'>
   readonly customerEmail: Prisma.FieldRef<"Payment", 'String'>
   readonly isTakeaway: Prisma.FieldRef<"Payment", 'Boolean'>
   readonly pdfPath: Prisma.FieldRef<"Payment", 'String'>
   readonly createdAt: Prisma.FieldRef<"Payment", 'DateTime'>
+  readonly status: Prisma.FieldRef<"Payment", 'String'>
+  readonly provider: Prisma.FieldRef<"Payment", 'String'>
+  readonly providerPreferenceId: Prisma.FieldRef<"Payment", 'String'>
+  readonly providerPaymentId: Prisma.FieldRef<"Payment", 'String'>
+  readonly pendingItemIds: Prisma.FieldRef<"Payment", 'Json'>
 }
     
 

@@ -138,6 +138,10 @@
 <span class="material-symbols-outlined">account_circle</span>
 <span class="font-label-lg text-label-lg">Admin</span>
 </div>
+<button id="qrSettingsBtn" class="font-label-lg text-label-lg text-primary hover:bg-surface-container-high transition-colors h-touch-target-min px-4 rounded-full flex items-center gap-2">
+<span class="material-symbols-outlined">qr_code_2</span>
+<span>QR de pago</span>
+</button>
 <button id="logoutBtn" class="font-label-lg text-label-lg text-primary hover:bg-surface-container-high transition-colors h-touch-target-min px-4 rounded-full flex items-center gap-2">
 <span>Cerrar sesión</span>
 <span class="material-symbols-outlined">logout</span>
@@ -149,31 +153,28 @@
 <div class="p-3 flex-1 space-y-4">
 <div class="space-y-0.5">
 <p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Caja</p>
-<a href="../Cajero/Had-01_cobro-mesas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">point_of_sale</span>
+<a href="Had-01_cobro-mesas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">payments</span>
 <span class="font-label-lg text-label-lg">Cobro de Mesas</span>
 </a>
-</div>
-<div class="space-y-0.5">
-<p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Admin</p>
 <a href="Had-02_administracion-menu.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors bg-secondary-container text-on-secondary-container">
 <span class="material-symbols-outlined text-[20px]">restaurant_menu</span>
 <span class="font-label-lg text-label-lg">Administración del Menú</span>
 </a>
-</div>
-<div class="space-y-0.5">
-
 <a href="Had-03_gestion-usuarios.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
 <span class="font-label-lg text-label-lg">Gestión de Usuarios</span>
 </a>
-<a href="Had-04_reportes-ventas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">bar_chart</span>
-<span class="font-label-lg text-label-lg">Reportes de Ventas</span>
-</a>
 <a href="Had-07_historial-pagos.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">receipt_long</span>
 <span class="font-label-lg text-label-lg">Historial de Pagos</span>
+</a>
+</div>
+<div class="space-y-0.5">
+<p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Almacenamiento</p>
+<a href="Had-05_control-almacen.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+<span class="font-label-lg text-label-lg">Control de Almacén</span>
 </a>
 <a href="ver_cocina_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">skillet</span>
@@ -182,6 +183,17 @@
 <a href="ver_mapa_mesas_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">table_restaurant</span>
 <span class="font-label-lg text-label-lg">Mapa de Mesas</span>
+</a>
+</div>
+<div class="space-y-0.5">
+<p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Reportes</p>
+<a href="Had-04_reportes-ventas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span class="font-label-lg text-label-lg">Reportes de Ventas</span>
+</a>
+<a href="Had-08_graficas-estadisticas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">query_stats</span>
+<span class="font-label-lg text-label-lg">Gráficas y Estadísticas</span>
 </a>
 </div>
 </div>
@@ -297,6 +309,31 @@
 </div>
 </form>
 </div>
+</div>
+<div class="fixed inset-0 z-[100] hidden bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm" id="qrSettingsModal">
+<div class="bg-surface-container-lowest w-full max-w-sm rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+<div class="p-6 border-b border-outline-variant">
+<h3 class="font-headline-md text-headline-md">QR de pago (Yape/Plin)</h3>
+<p class="text-label-md text-on-surface-variant mt-1">Esta imagen se muestra al cajero al cobrar por QR (Had-10).</p>
+</div>
+<div class="p-6 space-y-4">
+<div class="relative group cursor-pointer border-2 border-dashed border-outline-variant rounded-lg aspect-square flex flex-col items-center justify-center bg-surface-container-low hover:bg-surface-container transition-colors">
+<input accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" id="qrSettingsImageInput" type="file">
+<span class="material-symbols-outlined text-4xl text-outline mb-2" id="qrSettingsPlaceholder">cloud_upload</span>
+<span class="text-sm text-on-surface-variant" id="qrSettingsHint">Click para subir el QR del negocio</span>
+<img class="absolute inset-0 w-full h-full object-contain bg-white rounded-lg hidden" id="qrSettingsPreview">
+</div>
+<div class="flex justify-end gap-3 pt-2">
+<button class="modal-close px-6 h-touch-target font-label-lg rounded-lg hover:bg-surface-container-high" type="button">Cerrar</button>
+</div>
+</div>
+</div>
+</div>
+<div class="fixed inset-0 z-[110] hidden bg-black/80 items-center justify-center p-8" id="imageLightbox">
+<button class="absolute top-4 right-4 text-white/80 hover:text-white p-2" data-lightbox-close="1" type="button">
+<span class="material-symbols-outlined text-4xl">close</span>
+</button>
+<img class="max-w-full max-h-full object-contain rounded-lg shadow-2xl" id="imageLightboxImg" alt="">
 </div>
 <!-- Scripts -->
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>

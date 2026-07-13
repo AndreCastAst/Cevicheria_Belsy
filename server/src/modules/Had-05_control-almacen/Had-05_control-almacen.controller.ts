@@ -57,14 +57,29 @@ async function syncMenuItemAvailability(menuItemId: string): Promise<boolean> {
 
 // ─── HELPERS EXPORTADOS (usados en orders.controller.ts) ─────────────────────
 
+// El carrito del mesero envía un elemento por unidad (quantity:1 fijo), por lo
+// que un mismo menuItemId puede repetirse varias veces en orderItems. Hay que
+// sumar todas las ocurrencias por plato ANTES de calcular lo que se necesita
+// por receta; usar solo la primera coincidencia (p. ej. con Array.find)
+// subestima el descuento a 1 unidad sin importar cuántas se pidieron.
+function aggregateQuantitiesByMenuItem(
+  orderItems: Array<{ menuItemId: string; quantity: number }>,
+): Map<string, number> {
+  const qtyByMenuItem = new Map<string, number>();
+  for (const item of orderItems) {
+    qtyByMenuItem.set(item.menuItemId, (qtyByMenuItem.get(item.menuItemId) ?? 0) + item.quantity);
+  }
+  return qtyByMenuItem;
+}
+
 // Verifica si hay stock suficiente para los ítems del pedido.
 // Retorna [] si OK, o la lista de insumos insuficientes para mostrar al mesero.
 export async function checkStockForItems(
   orderItems: Array<{ menuItemId: string; quantity: number }>,
 ): Promise<Array<{ supplyName: string; needed: number; available: number; unit: string }>> {
-  const menuItemIds = orderItems.map((i) => i.menuItemId);
+  const qtyByMenuItem = aggregateQuantitiesByMenuItem(orderItems);
   const recipeItems = await db.recipeItem.findMany({
-    where: { menuItemId: { in: menuItemIds } },
+    where: { menuItemId: { in: [...qtyByMenuItem.keys()] } },
     include: { supply: { select: { id: true, name: true, currentStock: true, unit: true } } },
   });
 
@@ -73,9 +88,8 @@ export async function checkStockForItems(
   // Agregar cantidades requeridas por insumo
   const needs = new Map<string, { supply: any; totalNeeded: number }>();
   for (const r of recipeItems as any[]) {
-    const orderItem = orderItems.find((i) => i.menuItemId === r.menuItemId);
-    if (!orderItem) continue;
-    const needed = Number(r.quantity) * orderItem.quantity;
+    const totalQuantity = qtyByMenuItem.get(r.menuItemId) ?? 0;
+    const needed = Number(r.quantity) * totalQuantity;
     const entry = needs.get(r.supplyId);
     if (entry) {
       entry.totalNeeded += needed;
@@ -105,17 +119,16 @@ export async function deductStockWithinTx(
   orderItems: Array<{ menuItemId: string; quantity: number }>,
   tx: any,
 ): Promise<string[]> {
-  const menuItemIds = orderItems.map((i) => i.menuItemId);
+  const qtyByMenuItem = aggregateQuantitiesByMenuItem(orderItems);
   const recipeItems = await tx.recipeItem.findMany({
-    where: { menuItemId: { in: menuItemIds } },
+    where: { menuItemId: { in: [...qtyByMenuItem.keys()] } },
   });
   if ((recipeItems as any[]).length === 0) return [];
 
   const needs = new Map<string, number>();
   for (const r of recipeItems as any[]) {
-    const orderItem = orderItems.find((i) => i.menuItemId === r.menuItemId);
-    if (!orderItem) continue;
-    const needed = Number(r.quantity) * orderItem.quantity;
+    const totalQuantity = qtyByMenuItem.get(r.menuItemId) ?? 0;
+    const needed = Number(r.quantity) * totalQuantity;
     needs.set(r.supplyId, (needs.get(r.supplyId) ?? 0) + needed);
   }
 

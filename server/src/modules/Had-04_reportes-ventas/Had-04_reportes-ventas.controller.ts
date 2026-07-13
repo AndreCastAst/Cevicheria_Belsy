@@ -445,25 +445,102 @@ async function fetchPaymentRecords(start: Date, end: Date) {
 
 type PaymentRecordList = Awaited<ReturnType<typeof fetchPaymentRecords>>;
 
-function formatPaymentRecord(p: PaymentRecordList[number]) {
+// Detalles.txt #3: las cancelaciones de cobro (Had-09) se registran como
+// pérdidas (monto negativo) dentro del mismo historial de pagos, en vez de
+// tener un apartado propio.
+async function fetchIncidentRecords(start: Date, end: Date) {
+  return prisma.incident.findMany({
+    where: { createdAt: { gte: start, lte: end } },
+    include: {
+      releasedBy: { select: { username: true, fullName: true } },
+    },
+    orderBy: { createdAt: 'asc' },
+  });
+}
+
+type IncidentRecordList = Awaited<ReturnType<typeof fetchIncidentRecords>>;
+
+export interface HistoryRecord {
+  id: string;
+  type: 'PAYMENT' | 'LOSS';
+  tableNumber: number | null;
+  isTakeaway: boolean;
+  amount: number; // positivo para pagos, negativo para pérdidas
+  changeAmount: number;
+  method: string | null;
+  mode: string | null;
+  documentType: string | null;
+  documentNumber: string | null;
+  customerDocument: string | null;
+  reason: string | null;
+  receivedBy: string;
+  createdAt: Date;
+}
+
+function formatPaymentRecord(p: PaymentRecordList[number]): HistoryRecord {
   return {
-    id:             p.id,
-    tableNumber:    p.table?.number ?? null,
-    isTakeaway:     p.isTakeaway,
-    amount:         Number(p.amount),
-    receivedAmount: Number(p.receivedAmount),
-    changeAmount:   Number(p.changeAmount),
-    method:         p.method,
-    mode:           p.mode,
-    documentType:   p.documentType ?? null,
-    customerName:   p.customerName ?? null,
-    receivedBy:     p.receivedBy.fullName ?? p.receivedBy.username,
-    createdAt:      p.createdAt,
+    id:               p.id,
+    type:             'PAYMENT',
+    tableNumber:      p.table?.number ?? null,
+    isTakeaway:       p.isTakeaway,
+    amount:           Number(p.amount),
+    changeAmount:     Number(p.changeAmount),
+    method:           p.method,
+    mode:             p.mode,
+    documentType:     p.documentType ?? null,
+    documentNumber:   p.documentNumber ?? null,
+    customerDocument: p.customerDocument ?? null,
+    reason:           null,
+    receivedBy:       p.receivedBy.fullName ?? p.receivedBy.username,
+    createdAt:        p.createdAt,
+  };
+}
+
+function formatIncidentRecord(i: IncidentRecordList[number]): HistoryRecord {
+  return {
+    id:               i.id,
+    type:             'LOSS',
+    tableNumber:      i.tableNumber,
+    isTakeaway:       i.tableId === null,
+    amount:           -Number(i.lostAmount),
+    changeAmount:     0,
+    method:           null,
+    mode:             null,
+    documentType:     null,
+    documentNumber:   null,
+    customerDocument: null,
+    reason:           i.reason ?? null,
+    receivedBy:       i.releasedBy.fullName ?? i.releasedBy.username,
+    createdAt:        i.createdAt,
+  };
+}
+
+async function fetchMergedHistory(start: Date, end: Date) {
+  const [payments, incidents] = await Promise.all([
+    fetchPaymentRecords(start, end),
+    fetchIncidentRecords(start, end),
+  ]);
+  const records = [
+    ...payments.map(formatPaymentRecord),
+    ...incidents.map(formatIncidentRecord),
+  ].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+
+  const totalPayments = payments.reduce((sum, p) => sum + Number(p.amount), 0);
+  const totalLosses = incidents.reduce((sum, i) => sum + Number(i.lostAmount), 0);
+
+  return {
+    records,
+    totalPayments,
+    totalLosses,
+    paymentCount: payments.length,
+    incidentCount: incidents.length,
   };
 }
 
 // ─── GET /api/reports/payments?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD ────────
-// Had-07 Criterion 1-3: historial de pagos filtrado por rango de fechas
+// Had-07 Criterion 1-3: historial de pagos filtrado por rango de fechas.
+// Incluye también las pérdidas por cancelación de cobro (Had-09) como
+// registros negativos, para no tener un apartado separado (Detalles.txt #3).
 export async function getPaymentHistory(req: Request, res: Response): Promise<void> {
   try {
     const { start, end, startLabel, endLabel, error } = parseDateRangeParams(
@@ -471,15 +548,17 @@ export async function getPaymentHistory(req: Request, res: Response): Promise<vo
     );
     if (error) { res.status(400).json({ error }); return; }
 
-    const payments = await fetchPaymentRecords(start, end);
-    const totalAmount = payments.reduce((sum, p) => sum + Number(p.amount), 0);
+    const { records, totalPayments, totalLosses, paymentCount, incidentCount } =
+      await fetchMergedHistory(start, end);
 
     res.json({
-      startDate:     startLabel,
-      endDate:       endLabel,
-      totalAmount,
-      totalPayments: payments.length,
-      payments:      payments.map(formatPaymentRecord),
+      startDate:      startLabel,
+      endDate:        endLabel,
+      totalAmount:    totalPayments - totalLosses,
+      totalPayments:  paymentCount,
+      totalLosses,
+      totalIncidents: incidentCount,
+      records,
     });
   } catch {
     res.status(500).json({ error: 'Error interno del servidor' });
@@ -495,8 +574,8 @@ export async function exportPaymentHistory(req: Request, res: Response): Promise
     );
     if (error) { res.status(400).json({ error }); return; }
 
-    const payments = await fetchPaymentRecords(start, end);
-    const totalAmount = payments.reduce((sum, p) => sum + Number(p.amount), 0);
+    const { records, totalPayments, totalLosses } = await fetchMergedHistory(start, end);
+    const totalAmount = totalPayments - totalLosses;
 
     const workbook = new ExcelJS.Workbook();
     workbook.creator = 'Cevichería Belsy';
@@ -506,62 +585,70 @@ export async function exportPaymentHistory(req: Request, res: Response): Promise
 
     const METHOD_LABEL: Record<string, string> = { CASH: 'EFECTIVO', QR: 'QR', YAPE: 'YAPE' };
     const MODE_LABEL:   Record<string, string> = { FULL: 'TOTAL', PARTIAL: 'PARCIAL' };
+    const TYPE_LABEL:   Record<string, string> = { PAYMENT: 'PAGO', LOSS: 'PÉRDIDA' };
 
     // Title
-    sheet.mergeCells('A1:J1');
+    sheet.mergeCells('A1:L1');
     sheet.getCell('A1').value = `Historial de Pagos — ${startLabel} al ${endLabel}`;
     sheet.getCell('A1').font = { bold: true, size: 14 };
     sheet.getCell('A1').alignment = { horizontal: 'center' };
     sheet.addRow([]);
 
     // Summary block
-    sheet.addRow(['Total acumulado:', `S/ ${totalAmount.toFixed(2)}`]);
-    sheet.addRow(['Total de pagos:', payments.length]);
+    sheet.addRow(['Total acumulado (neto):', `S/ ${totalAmount.toFixed(2)}`]);
+    sheet.addRow(['Total de pagos:', `S/ ${totalPayments.toFixed(2)}`]);
+    sheet.addRow(['Total de pérdidas:', `S/ ${totalLosses.toFixed(2)}`]);
     sheet.addRow([]);
 
     // Header row
     const headerRow = sheet.addRow([
-      'ID Transacción', 'Mesa', 'Fecha', 'Hora',
-      'Tipo Comprobante', 'Identificador Tributario',
-      'Método', 'Modalidad', 'Cajero', 'Monto',
+      'Tipo', 'ID Transacción', 'Mesa', 'Fecha', 'Hora',
+      'Tipo Comprobante', 'N° Comprobante', 'Identificador Tributario',
+      'Método', 'Modalidad', 'Vuelto', 'Cajero', 'Monto',
     ]);
     headerRow.font = { bold: true };
     headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9EAD3' } };
 
     sheet.columns = [
+      { key: 'tipo',    width: 10 },
       { key: 'id',      width: 28 },
       { key: 'mesa',    width: 14 },
       { key: 'fecha',   width: 12 },
       { key: 'hora',    width: 10 },
       { key: 'tipoDoc', width: 18 },
+      { key: 'nDoc',    width: 18 },
       { key: 'idTrib',  width: 22 },
       { key: 'metodo',  width: 12 },
       { key: 'mod',     width: 10 },
+      { key: 'vuelto',  width: 12 },
       { key: 'cajero',  width: 20 },
       { key: 'monto',   width: 12 },
     ];
 
-    for (const p of payments) {
-      const mesa  = p.isTakeaway ? 'Para llevar' : `Mesa ${p.table?.number ?? '?'}`;
-      const fecha = new Date(p.createdAt).toLocaleDateString('es-PE');
-      const hora  = new Date(p.createdAt).toLocaleTimeString('es-PE');
+    for (const r of records) {
+      const mesa  = r.isTakeaway ? 'Para llevar' : `Mesa ${r.tableNumber ?? '?'}`;
+      const fecha = new Date(r.createdAt).toLocaleDateString('es-PE');
+      const hora  = new Date(r.createdAt).toLocaleTimeString('es-PE');
       sheet.addRow([
-        p.id,
+        TYPE_LABEL[r.type] ?? r.type,
+        r.id,
         mesa, fecha, hora,
-        p.documentType ?? '—',
-        p.customerDocument ?? '—',
-        METHOD_LABEL[p.method] ?? p.method,
-        MODE_LABEL[p.mode]     ?? p.mode,
-        p.receivedBy.fullName ?? p.receivedBy.username,
-        Number(p.amount),
+        r.documentType ?? '—',
+        r.documentNumber ?? '—',
+        r.customerDocument ?? '—',
+        r.method ? (METHOD_LABEL[r.method] ?? r.method) : '—',
+        r.mode ? (MODE_LABEL[r.mode] ?? r.mode) : '—',
+        r.changeAmount,
+        r.receivedBy,
+        r.amount,
       ]);
     }
 
     // Totals row
     sheet.addRow([]);
-    const totalsRow = sheet.addRow(['', '', '', '', '', '', '', '', 'TOTAL:', totalAmount]);
+    const totalsRow = sheet.addRow(['', '', '', '', '', '', '', '', '', '', '', 'TOTAL:', totalAmount]);
     totalsRow.font = { bold: true };
-    totalsRow.getCell(9).alignment = { horizontal: 'right' };
+    totalsRow.getCell(12).alignment = { horizontal: 'right' };
 
     const buffer = await workbook.xlsx.writeBuffer();
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

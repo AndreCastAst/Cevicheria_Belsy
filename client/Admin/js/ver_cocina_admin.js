@@ -68,6 +68,16 @@
       ? '<div class="bg-surface-container-highest text-on-surface font-label-md p-3 rounded-md flex items-start gap-2"><span class="material-symbols-outlined text-tertiary text-sm">edit_note</span><span>' + escHtml(order.notes) + '</span></div>'
       : '';
 
+    // Hcoc-01 criterio 8: progreso "x/y ítems listos" por pedido (solo aporta
+    // valor mientras el pedido sigue activo, no en la columna "Listo").
+    var progressHtml = '';
+    if (!isReady && typeof order.totalItemCount === 'number' && order.totalItemCount > 1) {
+      progressHtml =
+        '<div class="font-label-md text-on-surface-variant flex items-center gap-1">' +
+        '<span class="material-symbols-outlined text-[16px]">checklist</span>' +
+        (order.readyItemCount || 0) + '/' + order.totalItemCount + ' ítems listos</div>';
+    }
+
     var borderClass = isInProgress ? 'border border-tertiary/30 relative overflow-hidden' : isReady ? 'border border-secondary/40 relative overflow-hidden' : 'border border-surface-variant';
     var leftBar = (isInProgress || isReady) ? '<div class="absolute top-0 left-0 w-1 h-full ' + (isInProgress ? 'bg-tertiary' : 'bg-secondary') + '"></div>' : '';
     var pl = (isInProgress || isReady) ? ' pl-2' : '';
@@ -86,6 +96,7 @@
         '<div>' + tableLabel + '</div>' +
         '<div class="text-right"><span class="font-label-md ' + elapsedClass + '">' + elapsed + '</span><div class="font-headline-md text-on-surface">' + timeLabel(order.createdAt) + '</div></div>' +
       '</div>' +
+      progressHtml +
       '<ul class="font-body-lg text-on-surface space-y-2' + (pl ? ' pl-2' : '') + '">' + itemsHtml + '</ul>' +
       notesHtml +
       readyInfoHtml;

@@ -62,7 +62,8 @@ export const ModelName = {
   SupplyCategory: 'SupplyCategory',
   Supply: 'Supply',
   RecipeItem: 'RecipeItem',
-  Incident: 'Incident'
+  Incident: 'Incident',
+  BusinessSettings: 'BusinessSettings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -126,6 +127,7 @@ export const UserScalarFieldEnum = {
   id: 'id',
   fullName: 'fullName',
   username: 'username',
+  email: 'email',
   passwordHash: 'passwordHash',
   role: 'role',
   status: 'status',
@@ -164,6 +166,7 @@ export const OrderItemScalarFieldEnum = {
   subtotal: 'subtotal',
   status: 'status',
   isTakeaway: 'isTakeaway',
+  includesTaper: 'includesTaper',
   readyAt: 'readyAt',
   paidAt: 'paidAt',
   createdAt: 'createdAt',
@@ -198,12 +201,18 @@ export const PaymentScalarFieldEnum = {
   method: 'method',
   mode: 'mode',
   documentType: 'documentType',
+  documentNumber: 'documentNumber',
   customerDocument: 'customerDocument',
   customerName: 'customerName',
   customerEmail: 'customerEmail',
   isTakeaway: 'isTakeaway',
   pdfPath: 'pdfPath',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  status: 'status',
+  provider: 'provider',
+  providerPreferenceId: 'providerPreferenceId',
+  providerPaymentId: 'providerPaymentId',
+  pendingItemIds: 'pendingItemIds'
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
@@ -260,6 +269,17 @@ export const IncidentScalarFieldEnum = {
 } as const
 
 export type IncidentScalarFieldEnum = (typeof IncidentScalarFieldEnum)[keyof typeof IncidentScalarFieldEnum]
+
+
+export const BusinessSettingsScalarFieldEnum = {
+  id: 'id',
+  paymentQrUrl: 'paymentQrUrl',
+  nextBoletaNumber: 'nextBoletaNumber',
+  nextFacturaNumber: 'nextFacturaNumber',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BusinessSettingsScalarFieldEnum = (typeof BusinessSettingsScalarFieldEnum)[keyof typeof BusinessSettingsScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -11,7 +11,14 @@ import {
   setMenuItemStock,
   uploadMenuItemImage,
   deleteMenuItemImage,
+  getBusinessSettings,
+  uploadPaymentQr,
 } from './Had-02_administracion-menu.controller';
+import {
+  getRecipe,
+  setRecipe,
+  removeRecipeItem,
+} from '../Had-05_control-almacen/Had-05_control-almacen.controller'; // Had-06 -NUEVOv7
 import { authenticate } from '../../shared/middlewares/authenticate';
 import { authorize } from '../../shared/middlewares/authorize';
 import { uploadImage } from '../../shared/middlewares/upload';
@@ -43,6 +50,21 @@ router.patch(
 );
 router.delete('/admin/items/:id/image', authenticate, authorize('ADMIN'), deleteMenuItemImage);
 
+// ─── Admin: QR de pago del negocio (Yape/Plin) ────────────────────────────────
+router.get('/admin/settings/qr', authenticate, authorize('ADMIN'), getBusinessSettings);
+router.patch(
+  '/admin/settings/qr',
+  authenticate,
+  authorize('ADMIN'),
+  uploadImage,
+  uploadPaymentQr,
+);
+
+// ─── Admin: receta del plato (Had-06) ─────────────────────────────────────────
+router.get('/admin/items/:id/recipe', authenticate, authorize('ADMIN'), getRecipe);
+router.put('/admin/items/:id/recipe', authenticate, authorize('ADMIN'), setRecipe);
+router.delete('/admin/items/:id/recipe/:supplyId', authenticate, authorize('ADMIN'), removeRecipeItem);
+
 export default router;
 
-// -EDITADOv2 -EDITADOv5 (added recipe routes for Had-06)
+// -EDITADOv2 -EDITADOv5 -NUEVOv7 (added recipe routes for Had-06)

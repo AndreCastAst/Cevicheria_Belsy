@@ -125,6 +125,16 @@
     CB.socket.on('orders:itemDelivered', refreshBadge);
     CB.socket.on('orders:updated', refreshBadge);
 
+    /* Had-05 criterio 3: alerta visual en tiempo real al mesero cuando el
+       stock de un insumo baja del mínimo o se agota (antes solo llegaba al
+       panel de admin/almacenero). */
+    CB.socket.on('inventory:low_stock', function (data) {
+      showToast('Stock bajo: ' + data.supplyName + ' (' + data.currentStock + ' ' + data.unit + ')');
+    });
+    CB.socket.on('inventory:out_of_stock', function (data) {
+      showToast('Insumo agotado: ' + data.supplyName + ' — algunos platos quedaron bloqueados');
+    });
+
     /* Unirse al room ahora y re-unirse automáticamente en cada reconexión.
        Tras reconectar, refrescar el contador por si cambió mientras no había red. */
     CB.joinRoom('waiters');

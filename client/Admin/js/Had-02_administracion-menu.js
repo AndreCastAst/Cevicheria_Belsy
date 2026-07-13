@@ -134,7 +134,7 @@
       return [
         '<div class="bg-surface-container-high rounded-xl overflow-hidden flex flex-col group border border-transparent hover:border-primary/20 hover:shadow-xl transition-all duration-300">',
           '<div class="relative h-48 overflow-hidden">',
-            '<img src="' + escHtml(CB.assetUrl(item.imageUrl) || 'https://images.unsplash.com/photo-1535850452425-140ee4a8dbae?q=80&w=800&auto=format&fit=crop') + '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="' + escHtml(item.name) + '">',
+            '<img src="' + escHtml(CB.assetUrl(item.imageUrl) || 'https://images.unsplash.com/photo-1535850452425-140ee4a8dbae?q=80&w=800&auto=format&fit=crop') + '" data-lightbox="1" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-zoom-in" alt="' + escHtml(item.name) + '" title="Click para ampliar">',
             '<div class="absolute top-3 left-3">',
               '<span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ' + (isAvailable ? 'bg-secondary-container text-on-secondary-container' : 'bg-error-container text-on-error-container') + ' shadow-sm">',
                 isAvailable ? 'Disponible' : 'Agotado',
@@ -347,6 +347,77 @@
   document.getElementById('addCategoryBtn').onclick = function () { window.openCategoryModal(); };
   document.getElementById('addItemBtn').onclick = function () { window.openItemModal(); };
   document.getElementById('logoutBtn').onclick = function () { CB.logout(); };
+
+  // ── QR de pago del negocio (Had-10 / Detalles.txt #1) ────────────────────
+  async function loadQrSettings() {
+    var preview = document.getElementById('qrSettingsPreview');
+    var placeholder = document.getElementById('qrSettingsPlaceholder');
+    var hint = document.getElementById('qrSettingsHint');
+    try {
+      var settings = await apiReq('GET', '/menu/admin/settings/qr');
+      if (settings && settings.paymentQrUrl) {
+        preview.src = CB.assetUrl(settings.paymentQrUrl);
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        hint.textContent = 'Click para reemplazar el QR';
+      } else {
+        preview.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        hint.textContent = 'Click para subir el QR del negocio';
+      }
+    } catch (error) {
+      CB.alert((error && error.message) || 'Error cargando el QR de pago');
+    }
+  }
+
+  document.getElementById('qrSettingsBtn').onclick = function () {
+    document.getElementById('qrSettingsModal').classList.remove('hidden');
+    loadQrSettings();
+  };
+
+  document.getElementById('qrSettingsImageInput').addEventListener('change', async function () {
+    if (!this.files || !this.files[0]) return;
+    var formData = new FormData();
+    formData.append('image', this.files[0]);
+    try {
+      await apiReq('PATCH', '/menu/admin/settings/qr', formData);
+      await loadQrSettings();
+    } catch (error) {
+      CB.alert((error && error.message) || 'Error subiendo el QR de pago');
+    } finally {
+      this.value = '';
+    }
+  });
+
+  // ── Lightbox: ampliar imagen del plato al hacer click (Had-02 criterio 8) ─
+  var imageLightbox = document.getElementById('imageLightbox');
+  var imageLightboxImg = document.getElementById('imageLightboxImg');
+
+  function openImageLightbox(src, alt) {
+    if (!imageLightbox || !src) return;
+    imageLightboxImg.src = src;
+    imageLightboxImg.alt = alt || '';
+    imageLightbox.classList.remove('hidden');
+    imageLightbox.classList.add('flex');
+  }
+
+  function closeImageLightbox() {
+    if (!imageLightbox) return;
+    imageLightbox.classList.add('hidden');
+    imageLightbox.classList.remove('flex');
+  }
+
+  if (itemsGrid) {
+    itemsGrid.addEventListener('click', function (e) {
+      var img = e.target.closest('img[data-lightbox]');
+      if (img) openImageLightbox(img.src, img.alt);
+    });
+  }
+  if (imageLightbox) {
+    imageLightbox.addEventListener('click', function (e) {
+      if (e.target === imageLightbox || e.target.closest('[data-lightbox-close]')) closeImageLightbox();
+    });
+  }
 
   document.getElementById('itemImage').addEventListener('change', function () {
     var preview = document.getElementById('itemImagePreview');

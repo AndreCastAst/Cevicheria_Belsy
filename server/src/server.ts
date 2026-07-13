@@ -5,6 +5,7 @@ import app from './app';
 import { initSocket } from './shared/services/socket.service';
 import { startKitchenJob } from './modules/HCoc-01_gestion-cocina/HCoc-01_gestion-cocina.controller';
 import { isAllowedOrigin } from './shared/config/cors';
+import { initEmailService } from './shared/services/email.service';
 
 const httpServer = createServer(app);
 
@@ -34,6 +35,7 @@ const PORT = Number(process.env.PORT ?? 3001);
 
 httpServer.listen(PORT, async () => {
   await prisma.$connect();
+  initEmailService();
   startKitchenJob();
   console.log(`[server] running on http://localhost:${PORT}`);
 });

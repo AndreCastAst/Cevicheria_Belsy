@@ -59,10 +59,68 @@
 </form>
 <!-- Footer Note -->
 <footer class="mt-4 pt-4 border-t border-surface-variant text-center">
-<p class="font-label-md text-label-md text-outline">
-La sesi&oacute;n expirar&aacute; autom&aacute;ticamente tras 30 minutos de inactividad.
-</p>
+<button type="button" id="forgotPassBtn" class="font-label-lg text-primary hover:text-tertiary transition-colors">
+¿Olvidaste tu contraseña?
+</button>
 </footer>
+<!-- Password Recovery Modal -->
+<div id="forgotPassModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-gutter">
+  <div class="w-full max-w-[480px] bg-surface-container-lowest rounded-xl shadow-lg flex flex-col p-margin gap-gutter">
+    <!-- Header -->
+    <header class="flex flex-col items-center text-center gap-unit">
+      <span class="material-symbols-outlined text-primary text-[36px]" data-weight="fill" style="font-variation-settings: 'FILL' 1;">mail</span>
+      <h2 class="font-display-md text-display-md text-primary">Recuperar Contraseña</h2>
+      <p class="font-body-sm text-body-sm text-outline">Solo administrador</p>
+    </header>
+
+    <!-- Error Box -->
+    <div id="resetErrorBox" class="bg-error-container p-4 rounded-lg flex items-start gap-3 border border-error hidden">
+      <span class="material-symbols-outlined text-error mt-0.5">error</span>
+      <p id="resetErrorMsg" class="font-body-md text-body-md text-on-error-container"></p>
+    </div>
+
+    <!-- Success Box -->
+    <div id="resetSuccessBox" class="bg-primary-container p-4 rounded-lg flex items-start gap-3 border border-primary hidden">
+      <span class="material-symbols-outlined text-primary mt-0.5">check_circle</span>
+      <p id="resetSuccessMsg" class="font-body-md text-body-md text-on-primary-container"></p>
+    </div>
+
+    <!-- Form -->
+    <form id="resetRequestForm" class="flex flex-col gap-4 w-full">
+      <div class="flex flex-col gap-2">
+        <label class="font-label-lg text-label-lg text-on-surface" for="adminUsername">Usuario Admin</label>
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined absolute left-4 text-outline pointer-events-none">person</span>
+          <input
+            class="w-full min-h-[56px] pl-12 pr-4 bg-surface-container border border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow"
+            id="adminUsername"
+            placeholder="Tu usuario"
+            type="text"
+            required
+          />
+        </div>
+      </div>
+
+      <button
+        class="w-full min-h-[56px] bg-tertiary-container hover:bg-tertiary text-on-tertiary-container hover:text-on-tertiary rounded-lg font-headline-md text-headline-md shadow-sm flex items-center justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        type="submit"
+        id="resetRequestBtn"
+      >
+        Enviar Email de Recuperación
+      </button>
+    </form>
+
+    <!-- Close Button -->
+    <button
+      id="closeResetModal"
+      class="w-full min-h-[48px] bg-surface-variant hover:bg-surface-variant text-on-surface rounded-lg font-label-lg transition-colors"
+      type="button"
+    >
+      Cerrar
+    </button>
+  </div>
+</div>
+
 </main>
 <script src="js/acceso-por-rol.js"></script>
 </body></html>

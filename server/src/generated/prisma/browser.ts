@@ -77,3 +77,8 @@ export type RecipeItem = Prisma.RecipeItemModel
  * 
  */
 export type Incident = Prisma.IncidentModel
+/**
+ * Model BusinessSettings
+ * 
+ */
+export type BusinessSettings = Prisma.BusinessSettingsModel

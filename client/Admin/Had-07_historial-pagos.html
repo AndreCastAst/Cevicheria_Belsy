@@ -125,31 +125,28 @@
 <div class="p-3 flex-1 space-y-4">
 <div class="space-y-0.5">
 <p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Caja</p>
-<a href="../Cajero/Had-01_cobro-mesas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">point_of_sale</span>
+<a href="Had-01_cobro-mesas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">payments</span>
 <span class="font-label-lg text-label-lg">Cobro de Mesas</span>
 </a>
-</div>
-<div class="space-y-0.5">
-<p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Admin</p>
 <a href="Had-02_administracion-menu.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">restaurant_menu</span>
 <span class="font-label-lg text-label-lg">Administración del Menú</span>
 </a>
-</div>
-<div class="space-y-0.5">
-
 <a href="Had-03_gestion-usuarios.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
 <span class="font-label-lg text-label-lg">Gestión de Usuarios</span>
 </a>
-<a href="Had-04_reportes-ventas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">bar_chart</span>
-<span class="font-label-lg text-label-lg">Reportes de Ventas</span>
-</a>
 <a href="Had-07_historial-pagos.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors bg-secondary-container text-on-secondary-container">
 <span class="material-symbols-outlined text-[20px]">receipt_long</span>
 <span class="font-label-lg text-label-lg">Historial de Pagos</span>
+</a>
+</div>
+<div class="space-y-0.5">
+<p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Almacenamiento</p>
+<a href="Had-05_control-almacen.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+<span class="font-label-lg text-label-lg">Control de Almacén</span>
 </a>
 <a href="ver_cocina_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">skillet</span>
@@ -160,14 +157,25 @@
 <span class="font-label-lg text-label-lg">Mapa de Mesas</span>
 </a>
 </div>
+<div class="space-y-0.5">
+<p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Reportes</p>
+<a href="Had-04_reportes-ventas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span class="font-label-lg text-label-lg">Reportes de Ventas</span>
+</a>
+<a href="Had-08_graficas-estadisticas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">query_stats</span>
+<span class="font-label-lg text-label-lg">Gráficas y Estadísticas</span>
+</a>
+</div>
 </div>
 </nav>
 <main class="pt-touch-target ml-64 min-h-screen p-margin">
 <div class="max-w-container-max mx-auto space-y-gutter">
 <section class="bg-surface-container-lowest p-gutter rounded-xl border border-outline-variant shadow-sm flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div class="space-y-2"><p class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Historial de caja</p><h1 class="font-display-lg text-display-lg text-on-surface">Historial de Pagos</h1><p class="text-body-md text-on-surface-variant max-w-2xl">Filtra pagos anteriores por rango de fechas, revisa el total acumulado y exporta el período seleccionado a Excel.</p></div><div class="flex flex-wrap gap-3"><button class="px-5 h-touch-target rounded-lg bg-primary text-on-primary font-label-lg shadow-sm" id="exportHistoryBtn">Exportar Excel</button></div></section>
 <section class="bg-surface-container-lowest p-gutter rounded-xl border border-outline-variant shadow-sm"><div class="grid grid-cols-1 md:grid-cols-4 gap-gutter items-end"><div><label class="block font-label-lg text-label-lg mb-2">Fecha inicio</label><input class="w-full h-touch-target px-4 rounded-lg border border-outline-variant bg-transparent" id="startDateInput" type="date"></div><div><label class="block font-label-lg text-label-lg mb-2">Fecha fin</label><input class="w-full h-touch-target px-4 rounded-lg border border-outline-variant bg-transparent" id="endDateInput" type="date"></div><button class="h-touch-target rounded-lg bg-secondary text-on-secondary font-label-lg px-5" id="searchHistoryBtn">Buscar</button><button class="h-touch-target rounded-lg border border-outline-variant text-on-surface-variant font-label-lg px-5" id="resetHistoryBtn">Limpiar</button></div></section>
-<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter"><div class="bg-primary text-on-primary p-gutter rounded-xl shadow-md"><p class="font-label-lg text-label-lg opacity-80">Total acumulado</p><h2 class="font-headline-lg text-headline-lg" id="statTotalAmount">—</h2></div><div class="bg-secondary text-on-secondary p-gutter rounded-xl shadow-md"><p class="font-label-lg text-label-lg opacity-80">Pagos encontrados</p><h2 class="font-headline-lg text-headline-lg" id="statTotalPayments">—</h2></div><div class="bg-tertiary-container text-on-tertiary-container p-gutter rounded-xl shadow-md"><p class="font-label-lg text-label-lg opacity-80">Promedio por pago</p><h2 class="font-headline-lg text-headline-lg" id="statAvgPayment">—</h2></div></section>
-<section class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant overflow-hidden"><div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between"><h2 class="font-headline-md text-headline-md">Pagos del período</h2><span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Hasta 90 días hacia atrás</span></div><div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-surface-container"><tr class="text-on-surface-variant font-label-md text-label-md uppercase tracking-wider"><th class="px-6 py-4">Mesa</th><th class="px-6 py-4">Fecha</th><th class="px-6 py-4">Hora</th><th class="px-6 py-4">Monto</th></tr></thead><tbody class="divide-y divide-outline-variant" id="paymentsTableBody"><tr><td class="px-6 py-4 text-on-surface-variant" colspan="4">Selecciona un rango de fechas y presiona Buscar.</td></tr></tbody></table></div></section>
+<section class="grid grid-cols-1 md:grid-cols-4 gap-gutter"><div class="bg-primary text-on-primary p-gutter rounded-xl shadow-md"><p class="font-label-lg text-label-lg opacity-80">Total acumulado (neto)</p><h2 class="font-headline-lg text-headline-lg" id="statTotalAmount">—</h2></div><div class="bg-secondary text-on-secondary p-gutter rounded-xl shadow-md"><p class="font-label-lg text-label-lg opacity-80">Pagos encontrados</p><h2 class="font-headline-lg text-headline-lg" id="statTotalPayments">—</h2></div><div class="bg-error text-on-error p-gutter rounded-xl shadow-md"><p class="font-label-lg text-label-lg opacity-80">Pérdidas (cancelaciones)</p><h2 class="font-headline-lg text-headline-lg" id="statTotalLosses">—</h2></div><div class="bg-tertiary-container text-on-tertiary-container p-gutter rounded-xl shadow-md"><p class="font-label-lg text-label-lg opacity-80">Promedio por pago</p><h2 class="font-headline-lg text-headline-lg" id="statAvgPayment">—</h2></div></section>
+<section class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant overflow-hidden"><div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between"><h2 class="font-headline-md text-headline-md">Pagos y pérdidas del período</h2><span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Hasta 90 días hacia atrás</span></div><div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-surface-container"><tr class="text-on-surface-variant font-label-md text-label-md uppercase tracking-wider"><th class="px-6 py-4">Tipo</th><th class="px-6 py-4">Mesa</th><th class="px-6 py-4">Fecha</th><th class="px-6 py-4">Hora</th><th class="px-6 py-4">Método</th><th class="px-6 py-4">Comprobante</th><th class="px-6 py-4">Vuelto</th><th class="px-6 py-4">Monto</th><th class="px-6 py-4">Comprobante PDF</th></tr></thead><tbody class="divide-y divide-outline-variant" id="paymentsTableBody"><tr><td class="px-6 py-4 text-on-surface-variant" colspan="9">Selecciona un rango de fechas y presiona Buscar.</td></tr></tbody></table></div></section>
 </div>
 </main>
 <!-- Scripts -->

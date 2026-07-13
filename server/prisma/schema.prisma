@@ -110,6 +110,7 @@ model User {
   id           String     @id @default(cuid())
   fullName     String?
   username     String     @unique
+  email        String?
   passwordHash String
   role         UserRole   @default(MESERO)
   status       UserStatus @default(ACTIVE)
@@ -154,18 +155,19 @@ model Order {
 // ─── ORDER ITEM ───────────────────────────────────────────────────────────────
 
 model OrderItem {
-  id         String          @id @default(cuid())
-  orderId    String
-  menuItemId String          @map("menuitemid")
-  quantity   Int
-  unitPrice  Decimal         @db.Decimal(10, 2)
-  subtotal   Decimal         @db.Decimal(10, 2)
-  status     OrderItemStatus @default(PENDING)
-  isTakeaway Boolean         @default(false)
-  readyAt    DateTime?
-  paidAt     DateTime?
-  createdAt  DateTime        @default(now())
-  updatedAt  DateTime        @updatedAt
+  id            String          @id @default(cuid())
+  orderId       String
+  menuItemId    String          @map("menuitemid")
+  quantity      Int
+  unitPrice     Decimal         @db.Decimal(10, 2)
+  subtotal      Decimal         @db.Decimal(10, 2)
+  status        OrderItemStatus @default(PENDING)
+  isTakeaway    Boolean         @default(false)
+  includesTaper Boolean         @default(true) // false = cliente trae su propio taper, sin recargo
+  readyAt       DateTime?
+  paidAt        DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
 
   order    Order    @relation(fields: [orderId], references: [id])
   menuItem MenuItem @relation(fields: [menuItemId], references: [id])
@@ -202,12 +204,20 @@ model Payment {
   method           String   // CASH | QR | YAPE
   mode             String   // FULL | PARTIAL
   documentType     String?  // BOLETA | FACTURA
+  documentNumber   String?  // Serie-correlativo, ej. B001-00000123
   customerDocument String?
   customerName     String?
   customerEmail    String?
   isTakeaway       Boolean  @default(false)
   pdfPath          String?
   createdAt        DateTime @default(now())
+
+  // ── Pasarela de pago asíncrona (MercadoPago / Had-10) ─────────────────────
+  status               String  @default("APPROVED") // PENDING | APPROVED | REJECTED | CANCELLED
+  provider             String? // null = registrado manualmente (CASH/QR); "MERCADOPAGO" = pasarela
+  providerPreferenceId String? // id de la preference de Checkout Pro
+  providerPaymentId    String? @unique // payment.id que devuelve MercadoPago al aprobar
+  pendingItemIds       Json?   // snapshot de orderItemIds elegidos al crear la preferencia
 
   order      Order?       @relation(fields: [orderId], references: [id])
   table      DiningTable? @relation(fields: [tableId], references: [id])
@@ -285,3 +295,17 @@ model Incident {
 
   @@map("incidents")
 } // -NUEVOv6
+
+// ─── BUSINESS SETTINGS ────────────────────────────────────────────────────────
+// Fila única (id=1) con configuración global del negocio: QR de pago y
+// numeración de comprobantes (serie-correlativo de boleta/factura).
+
+model BusinessSettings {
+  id                Int      @id @default(1)
+  paymentQrUrl      String?
+  nextBoletaNumber  Int      @default(1)
+  nextFacturaNumber Int      @default(1)
+  updatedAt         DateTime @updatedAt
+
+  @@map("business_settings")
+} // -NUEVOv8
