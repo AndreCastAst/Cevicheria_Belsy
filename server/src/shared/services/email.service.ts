@@ -1,22 +1,53 @@
 import nodemailer from 'nodemailer';
+import dns from 'dns';
 
 const { GMAIL_USER, GMAIL_APP_PASSWORD } = process.env;
 
-let transporter: nodemailer.Transporter | null = null;
+let enabled = false;
 
 export function initEmailService() {
   if (!GMAIL_USER || !GMAIL_APP_PASSWORD) {
     console.warn('[EMAIL] Gmail credentials not configured, email service disabled.');
     return;
   }
-  transporter = nodemailer.createTransport({
-    service: 'gmail',
+  enabled = true;
+  console.log('[EMAIL] Service initialized with:', GMAIL_USER);
+}
+
+// Nodemailer resuelve smtp.gmail.com a IPv4 e IPv6 y elige una dirección al azar
+// para conectarse; en Railway el tráfico IPv6 de salida no está enrutado, así que
+// cuando le toca una dirección IPv6 la conexión falla con ENETUNREACH. Para
+// evitarlo, resolvemos nosotros mismos solo el registro A (IPv4) y nos conectamos
+// directo a esa IP, indicando el hostname real vía "servername" para que el
+// certificado TLS siga validando correctamente.
+async function resolveGmailSmtpIpv4(): Promise<string | null> {
+  try {
+    const addresses = await dns.promises.resolve4('smtp.gmail.com');
+    if (addresses[0]) return addresses[0];
+  } catch {
+    // Algunas redes bloquean consultas DNS crudas (resolve4); se intenta lookup nativo.
+  }
+  try {
+    const { address } = await dns.promises.lookup('smtp.gmail.com', { family: 4 });
+    return address;
+  } catch (err) {
+    console.warn('[EMAIL] No se pudo resolver IPv4 de smtp.gmail.com, se usa el hostname:', err);
+    return null;
+  }
+}
+
+async function createGmailTransporter() {
+  const host = (await resolveGmailSmtpIpv4()) ?? 'smtp.gmail.com';
+  return nodemailer.createTransport({
+    host,
+    port: 465,
+    secure: true,
+    tls: { servername: 'smtp.gmail.com' },
     auth: {
       user: GMAIL_USER,
       pass: GMAIL_APP_PASSWORD,
     },
   });
-  console.log('[EMAIL] Service initialized with:', GMAIL_USER);
 }
 
 export async function sendPasswordResetEmail(
@@ -24,7 +55,7 @@ export async function sendPasswordResetEmail(
   username: string,
   resetLink: string,
 ): Promise<boolean> {
-  if (!transporter) {
+  if (!enabled) {
     console.warn('[EMAIL] Transporter not initialized, skipping email.');
     return false;
   }
@@ -43,6 +74,7 @@ export async function sendPasswordResetEmail(
       <p>Este enlace expira en 15 minutos.</p>
       <p>Si no solicitaste este cambio, ignora este email.</p>
     `;
+    const transporter = await createGmailTransporter();
     await transporter.sendMail({
       from: GMAIL_USER,
       to,
