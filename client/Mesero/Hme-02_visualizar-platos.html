@@ -70,6 +70,14 @@
                     Pedido Actual
                 </h2>
                 <p class="font-body-md text-body-md text-on-surface-variant" id="sidebar-subtitle">Mesa</p>
+                <!-- Nombre obligatorio para identificar el pedido "Para llevar" (cocina y mesero lo ven en las notas del pedido) -->
+                <div id="takeaway-name-wrap" class="mt-3 hidden">
+                    <label class="font-label-md text-label-md text-on-surface flex items-center gap-1 mb-1" for="takeaway-name">
+                        <span class="material-symbols-outlined text-[16px] text-primary">badge</span>
+                        Nombre para identificar el pedido <span class="text-error">*</span>
+                    </label>
+                    <input id="takeaway-name" type="text" required class="w-full text-sm bg-surface-container border border-surface-variant rounded-lg p-2 font-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Ej: Juan, Mesa 5 cel...">
+                </div>
                 <!-- Takeaway toggle (solo para pedidos en mesa) -->
                 <label id="takeaway-toggle-wrap" class="flex items-center gap-2 cursor-pointer group mt-3 p-2 bg-surface-container-low rounded-lg border border-surface-variant hidden">
                     <div class="relative">

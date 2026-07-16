@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { RECEIPTS_DIR } from '../config/storage';
 import { numberToWords } from '../utils/number-to-words';
+import { TAKEAWAY_SURCHARGE } from '../config/pricing';
 
 export interface ReceiptItem {
   name: string;
@@ -10,6 +11,7 @@ export interface ReceiptItem {
   unitPrice: number;
   subtotal: number;
   isTakeaway: boolean;
+  includesTaper: boolean;
 }
 
 export interface ReceiptData {
@@ -101,14 +103,33 @@ export async function generateReceiptPdf(data: ReceiptData): Promise<string> {
     doc.moveDown(0.4);
 
     // ── Items rows ───────────────────────────────────────────
+    // El recargo de taper viene incluido en unitPrice/subtotal del plato
+    // (unitPriceFor en Hme-02); aquí se desglosa como línea propia para que
+    // la boleta/factura muestre la cantidad de tapers cobrados por separado.
     doc.fontSize(9).font('Helvetica');
+    let taperQty = 0;
     for (const item of data.items) {
+      const hasTaperSurcharge = item.isTakeaway && item.includesTaper;
+      const dishUnitPrice = hasTaperSurcharge ? item.unitPrice - TAKEAWAY_SURCHARGE : item.unitPrice;
+      const dishSubtotal  = dishUnitPrice * item.quantity;
+      if (hasTaperSurcharge) taperQty += item.quantity;
+
       const rowY = doc.y;
       const label = item.name + (item.isTakeaway ? ' (llevar)' : '');
       doc.text(label, col.desc, rowY, { width: 185 });
       doc.text(String(item.quantity), col.qty, rowY, { width: 40, align: 'right' });
-      doc.text(`S/ ${item.unitPrice.toFixed(2)}`, col.price, rowY, { width: 50, align: 'right' });
-      doc.text(`S/ ${item.subtotal.toFixed(2)}`, col.sub, rowY, { width: 60, align: 'right' });
+      doc.text(`S/ ${dishUnitPrice.toFixed(2)}`, col.price, rowY, { width: 50, align: 'right' });
+      doc.text(`S/ ${dishSubtotal.toFixed(2)}`, col.sub, rowY, { width: 60, align: 'right' });
+      doc.moveDown(0.1);
+    }
+
+    if (taperQty > 0) {
+      const taperSubtotal = taperQty * TAKEAWAY_SURCHARGE;
+      const rowY = doc.y;
+      doc.text('Taper (para llevar)', col.desc, rowY, { width: 185 });
+      doc.text(String(taperQty), col.qty, rowY, { width: 40, align: 'right' });
+      doc.text(`S/ ${TAKEAWAY_SURCHARGE.toFixed(2)}`, col.price, rowY, { width: 50, align: 'right' });
+      doc.text(`S/ ${taperSubtotal.toFixed(2)}`, col.sub, rowY, { width: 60, align: 'right' });
       doc.moveDown(0.1);
     }
 

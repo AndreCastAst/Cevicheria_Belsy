@@ -102,7 +102,7 @@
 
     // ── Items por categoría ───────────────────────────────────────────────────
     if (!details.itemsByCategory || details.itemsByCategory.length === 0) {
-      detailCategories.innerHTML = '<p class="text-on-surface-variant font-body-md text-body-md">No hay ítems vendidos en este día.</p>';
+      detailCategories.innerHTML = '<p class="text-on-surface-variant font-body-md text-body-md">No hay ítems vendidos en esta jornada.</p>';
       return;
     }
 
@@ -156,7 +156,7 @@
   // permitir múltiples cierres durante las pruebas.
 
   async function closeCash() {
-    if (!(await CB.confirm('¿Seguro que deseas ejecutar el cierre de caja de hoy? Esta acción no se puede deshacer.', { confirmLabel: 'Cerrar caja', icon: 'point_of_sale' }))) return;
+    if (!(await CB.confirm('¿Seguro que deseas ejecutar el cierre de caja de la jornada? Esta acción no se puede deshacer.', { confirmLabel: 'Cerrar caja', icon: 'point_of_sale' }))) return;
     closeCashBtn.disabled = true;
     closeCashBtn.textContent = 'Cerrando...';
     try {

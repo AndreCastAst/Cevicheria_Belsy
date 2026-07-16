@@ -55,11 +55,12 @@ async function upsertMenuItem(
   price: number,
   description: string,
   isPreparable: boolean,
+  admitsTaper: boolean,
 ) {
   return prisma.menuItem.upsert({
     where: { name },
-    update: { price, description, isPreparable, categoryId },
-    create: { name, price, description, isPreparable, stockStatus: 'AVAILABLE', categoryId },
+    update: { price, description, isPreparable, admitsTaper, categoryId },
+    create: { name, price, description, isPreparable, admitsTaper, stockStatus: 'AVAILABLE', categoryId },
   });
 }
 
@@ -79,9 +80,9 @@ async function main() {
   const fondos   = await upsertCategory('Platos de Fondo', 2);
   const bebidas  = await upsertCategory('Bebidas', 3);
 
-  for (const item of ENTRADAS) await upsertMenuItem(item.name, entradas.id, item.price, item.description, true);
-  for (const item of FONDOS)   await upsertMenuItem(item.name, fondos.id,   item.price, item.description, true);
-  for (const item of BEBIDAS)  await upsertMenuItem(item.name, bebidas.id,  item.price, item.description, false);
+  for (const item of ENTRADAS) await upsertMenuItem(item.name, entradas.id, item.price, item.description, true, true);
+  for (const item of FONDOS)   await upsertMenuItem(item.name, fondos.id,   item.price, item.description, true, true);
+  for (const item of BEBIDAS)  await upsertMenuItem(item.name, bebidas.id,  item.price, item.description, false, false);
 
   await upsertUser('admin',    '12345', 'ADMIN');
   await upsertUser('cocinero', '12345', 'COCINERO');

@@ -241,6 +241,8 @@
       document.getElementById('itemPrice').value = Number(item.price);
       document.getElementById('itemDescription').value = item.description || '';
       document.getElementById('itemCategorySelect').value = item.categoryId;
+      document.getElementById('itemPasaPorCocina').checked = item.isPreparable !== false;
+      document.getElementById('itemAdmiteTaper').checked = item.admitsTaper !== false;
       if (item.imageUrl) {
         preview.src = CB.assetUrl(item.imageUrl);
         preview.classList.remove('hidden');
@@ -249,6 +251,10 @@
       title.innerText = 'Nuevo Ítem';
       document.getElementById('itemId').value = '';
       document.getElementById('itemCategorySelect').value = state.activeCategoryId || '';
+      // Por defecto, los ítems de la categoría "Bebidas" no admiten taper.
+      var preselectedCat = getCategoryById(state.activeCategoryId);
+      document.getElementById('itemPasaPorCocina').checked = true;
+      document.getElementById('itemAdmiteTaper').checked = !(preselectedCat && preselectedCat.name === 'Bebidas');
     }
 
     modal.classList.remove('hidden');
@@ -308,6 +314,16 @@
     }
   });
 
+  // Al crear un ítem nuevo (no al editar), sugiere "Admite taper" desmarcado
+  // apenas se elige la categoría "Bebidas", sin pisar una elección ya hecha.
+  if (itemCategorySelect) {
+    itemCategorySelect.addEventListener('change', function () {
+      if (document.getElementById('itemId').value) return; // editando, no tocar
+      var cat = getCategoryById(itemCategorySelect.value);
+      document.getElementById('itemAdmiteTaper').checked = !(cat && cat.name === 'Bebidas');
+    });
+  }
+
   document.getElementById('itemForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     var id = document.getElementById('itemId').value;
@@ -316,6 +332,8 @@
       price: parseFloat(document.getElementById('itemPrice').value),
       description: document.getElementById('itemDescription').value.trim() || null,
       categoryId: document.getElementById('itemCategorySelect').value,
+      isPreparable: document.getElementById('itemPasaPorCocina').checked,
+      admitsTaper: document.getElementById('itemAdmiteTaper').checked,
     };
     var fileInput = document.getElementById('itemImage');
 

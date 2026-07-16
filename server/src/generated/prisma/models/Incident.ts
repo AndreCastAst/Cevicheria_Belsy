@@ -27,12 +27,14 @@ export type AggregateIncident = {
 }
 
 export type IncidentAvgAggregateOutputType = {
+  lossNumber: number | null
   tableId: number | null
   tableNumber: number | null
   lostAmount: runtime.Decimal | null
 }
 
 export type IncidentSumAggregateOutputType = {
+  lossNumber: number | null
   tableId: number | null
   tableNumber: number | null
   lostAmount: runtime.Decimal | null
@@ -40,6 +42,7 @@ export type IncidentSumAggregateOutputType = {
 
 export type IncidentMinAggregateOutputType = {
   id: string | null
+  lossNumber: number | null
   tableId: number | null
   tableNumber: number | null
   orderId: string | null
@@ -52,6 +55,7 @@ export type IncidentMinAggregateOutputType = {
 
 export type IncidentMaxAggregateOutputType = {
   id: string | null
+  lossNumber: number | null
   tableId: number | null
   tableNumber: number | null
   orderId: string | null
@@ -64,6 +68,7 @@ export type IncidentMaxAggregateOutputType = {
 
 export type IncidentCountAggregateOutputType = {
   id: number
+  lossNumber: number
   tableId: number
   tableNumber: number
   orderId: number
@@ -78,12 +83,14 @@ export type IncidentCountAggregateOutputType = {
 
 
 export type IncidentAvgAggregateInputType = {
+  lossNumber?: true
   tableId?: true
   tableNumber?: true
   lostAmount?: true
 }
 
 export type IncidentSumAggregateInputType = {
+  lossNumber?: true
   tableId?: true
   tableNumber?: true
   lostAmount?: true
@@ -91,6 +98,7 @@ export type IncidentSumAggregateInputType = {
 
 export type IncidentMinAggregateInputType = {
   id?: true
+  lossNumber?: true
   tableId?: true
   tableNumber?: true
   orderId?: true
@@ -103,6 +111,7 @@ export type IncidentMinAggregateInputType = {
 
 export type IncidentMaxAggregateInputType = {
   id?: true
+  lossNumber?: true
   tableId?: true
   tableNumber?: true
   orderId?: true
@@ -115,6 +124,7 @@ export type IncidentMaxAggregateInputType = {
 
 export type IncidentCountAggregateInputType = {
   id?: true
+  lossNumber?: true
   tableId?: true
   tableNumber?: true
   orderId?: true
@@ -215,6 +225,7 @@ export type IncidentGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type IncidentGroupByOutputType = {
   id: string
+  lossNumber: number
   tableId: number | null
   tableNumber: number | null
   orderId: string | null
@@ -251,6 +262,7 @@ export type IncidentWhereInput = {
   OR?: Prisma.IncidentWhereInput[]
   NOT?: Prisma.IncidentWhereInput | Prisma.IncidentWhereInput[]
   id?: Prisma.StringFilter<"Incident"> | string
+  lossNumber?: Prisma.IntFilter<"Incident"> | number
   tableId?: Prisma.IntNullableFilter<"Incident"> | number | null
   tableNumber?: Prisma.IntNullableFilter<"Incident"> | number | null
   orderId?: Prisma.StringNullableFilter<"Incident"> | string | null
@@ -266,6 +278,7 @@ export type IncidentWhereInput = {
 
 export type IncidentOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  lossNumber?: Prisma.SortOrder
   tableId?: Prisma.SortOrderInput | Prisma.SortOrder
   tableNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   orderId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -281,6 +294,7 @@ export type IncidentOrderByWithRelationInput = {
 
 export type IncidentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  lossNumber?: number
   AND?: Prisma.IncidentWhereInput | Prisma.IncidentWhereInput[]
   OR?: Prisma.IncidentWhereInput[]
   NOT?: Prisma.IncidentWhereInput | Prisma.IncidentWhereInput[]
@@ -295,10 +309,11 @@ export type IncidentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Incident"> | Date | string
   table?: Prisma.XOR<Prisma.DiningTableNullableScalarRelationFilter, Prisma.DiningTableWhereInput> | null
   releasedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id">
+}, "id" | "lossNumber">
 
 export type IncidentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  lossNumber?: Prisma.SortOrder
   tableId?: Prisma.SortOrderInput | Prisma.SortOrder
   tableNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   orderId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -320,6 +335,7 @@ export type IncidentScalarWhereWithAggregatesInput = {
   OR?: Prisma.IncidentScalarWhereWithAggregatesInput[]
   NOT?: Prisma.IncidentScalarWhereWithAggregatesInput | Prisma.IncidentScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Incident"> | string
+  lossNumber?: Prisma.IntWithAggregatesFilter<"Incident"> | number
   tableId?: Prisma.IntNullableWithAggregatesFilter<"Incident"> | number | null
   tableNumber?: Prisma.IntNullableWithAggregatesFilter<"Incident"> | number | null
   orderId?: Prisma.StringNullableWithAggregatesFilter<"Incident"> | string | null
@@ -333,6 +349,7 @@ export type IncidentScalarWhereWithAggregatesInput = {
 
 export type IncidentCreateInput = {
   id?: string
+  lossNumber?: number
   tableNumber?: number | null
   orderId?: string | null
   orderItemId?: string | null
@@ -346,6 +363,7 @@ export type IncidentCreateInput = {
 
 export type IncidentUncheckedCreateInput = {
   id?: string
+  lossNumber?: number
   tableId?: number | null
   tableNumber?: number | null
   orderId?: string | null
@@ -372,6 +390,7 @@ export type IncidentUpdateInput = {
 
 export type IncidentUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  lossNumber?: Prisma.IntFieldUpdateOperationsInput | number
   tableId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tableNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -385,6 +404,7 @@ export type IncidentUncheckedUpdateInput = {
 
 export type IncidentCreateManyInput = {
   id?: string
+  lossNumber?: number
   tableId?: number | null
   tableNumber?: number | null
   orderId?: string | null
@@ -409,6 +429,7 @@ export type IncidentUpdateManyMutationInput = {
 
 export type IncidentUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  lossNumber?: Prisma.IntFieldUpdateOperationsInput | number
   tableId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tableNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -432,6 +453,7 @@ export type IncidentOrderByRelationAggregateInput = {
 
 export type IncidentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  lossNumber?: Prisma.SortOrder
   tableId?: Prisma.SortOrder
   tableNumber?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
@@ -444,6 +466,7 @@ export type IncidentCountOrderByAggregateInput = {
 }
 
 export type IncidentAvgOrderByAggregateInput = {
+  lossNumber?: Prisma.SortOrder
   tableId?: Prisma.SortOrder
   tableNumber?: Prisma.SortOrder
   lostAmount?: Prisma.SortOrder
@@ -451,6 +474,7 @@ export type IncidentAvgOrderByAggregateInput = {
 
 export type IncidentMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  lossNumber?: Prisma.SortOrder
   tableId?: Prisma.SortOrder
   tableNumber?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
@@ -463,6 +487,7 @@ export type IncidentMaxOrderByAggregateInput = {
 
 export type IncidentMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  lossNumber?: Prisma.SortOrder
   tableId?: Prisma.SortOrder
   tableNumber?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
@@ -474,6 +499,7 @@ export type IncidentMinOrderByAggregateInput = {
 }
 
 export type IncidentSumOrderByAggregateInput = {
+  lossNumber?: Prisma.SortOrder
   tableId?: Prisma.SortOrder
   tableNumber?: Prisma.SortOrder
   lostAmount?: Prisma.SortOrder
@@ -565,6 +591,7 @@ export type IncidentUncheckedUpdateManyWithoutReleasedByNestedInput = {
 
 export type IncidentCreateWithoutTableInput = {
   id?: string
+  lossNumber?: number
   tableNumber?: number | null
   orderId?: string | null
   orderItemId?: string | null
@@ -577,6 +604,7 @@ export type IncidentCreateWithoutTableInput = {
 
 export type IncidentUncheckedCreateWithoutTableInput = {
   id?: string
+  lossNumber?: number
   tableNumber?: number | null
   orderId?: string | null
   orderItemId?: string | null
@@ -618,6 +646,7 @@ export type IncidentScalarWhereInput = {
   OR?: Prisma.IncidentScalarWhereInput[]
   NOT?: Prisma.IncidentScalarWhereInput | Prisma.IncidentScalarWhereInput[]
   id?: Prisma.StringFilter<"Incident"> | string
+  lossNumber?: Prisma.IntFilter<"Incident"> | number
   tableId?: Prisma.IntNullableFilter<"Incident"> | number | null
   tableNumber?: Prisma.IntNullableFilter<"Incident"> | number | null
   orderId?: Prisma.StringNullableFilter<"Incident"> | string | null
@@ -631,6 +660,7 @@ export type IncidentScalarWhereInput = {
 
 export type IncidentCreateWithoutReleasedByInput = {
   id?: string
+  lossNumber?: number
   tableNumber?: number | null
   orderId?: string | null
   orderItemId?: string | null
@@ -643,6 +673,7 @@ export type IncidentCreateWithoutReleasedByInput = {
 
 export type IncidentUncheckedCreateWithoutReleasedByInput = {
   id?: string
+  lossNumber?: number
   tableId?: number | null
   tableNumber?: number | null
   orderId?: string | null
@@ -681,6 +712,7 @@ export type IncidentUpdateManyWithWhereWithoutReleasedByInput = {
 
 export type IncidentCreateManyTableInput = {
   id?: string
+  lossNumber?: number
   tableNumber?: number | null
   orderId?: string | null
   orderItemId?: string | null
@@ -705,6 +737,7 @@ export type IncidentUpdateWithoutTableInput = {
 
 export type IncidentUncheckedUpdateWithoutTableInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  lossNumber?: Prisma.IntFieldUpdateOperationsInput | number
   tableNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -717,6 +750,7 @@ export type IncidentUncheckedUpdateWithoutTableInput = {
 
 export type IncidentUncheckedUpdateManyWithoutTableInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  lossNumber?: Prisma.IntFieldUpdateOperationsInput | number
   tableNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -729,6 +763,7 @@ export type IncidentUncheckedUpdateManyWithoutTableInput = {
 
 export type IncidentCreateManyReleasedByInput = {
   id?: string
+  lossNumber?: number
   tableId?: number | null
   tableNumber?: number | null
   orderId?: string | null
@@ -753,6 +788,7 @@ export type IncidentUpdateWithoutReleasedByInput = {
 
 export type IncidentUncheckedUpdateWithoutReleasedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  lossNumber?: Prisma.IntFieldUpdateOperationsInput | number
   tableId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tableNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -765,6 +801,7 @@ export type IncidentUncheckedUpdateWithoutReleasedByInput = {
 
 export type IncidentUncheckedUpdateManyWithoutReleasedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  lossNumber?: Prisma.IntFieldUpdateOperationsInput | number
   tableId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tableNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -779,6 +816,7 @@ export type IncidentUncheckedUpdateManyWithoutReleasedByInput = {
 
 export type IncidentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  lossNumber?: boolean
   tableId?: boolean
   tableNumber?: boolean
   orderId?: boolean
@@ -794,6 +832,7 @@ export type IncidentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 
 export type IncidentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  lossNumber?: boolean
   tableId?: boolean
   tableNumber?: boolean
   orderId?: boolean
@@ -809,6 +848,7 @@ export type IncidentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type IncidentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  lossNumber?: boolean
   tableId?: boolean
   tableNumber?: boolean
   orderId?: boolean
@@ -824,6 +864,7 @@ export type IncidentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type IncidentSelectScalar = {
   id?: boolean
+  lossNumber?: boolean
   tableId?: boolean
   tableNumber?: boolean
   orderId?: boolean
@@ -835,7 +876,7 @@ export type IncidentSelectScalar = {
   createdAt?: boolean
 }
 
-export type IncidentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tableId" | "tableNumber" | "orderId" | "orderItemId" | "lostAmount" | "reason" | "itemsSnapshot" | "releasedById" | "createdAt", ExtArgs["result"]["incident"]>
+export type IncidentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lossNumber" | "tableId" | "tableNumber" | "orderId" | "orderItemId" | "lostAmount" | "reason" | "itemsSnapshot" | "releasedById" | "createdAt", ExtArgs["result"]["incident"]>
 export type IncidentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   table?: boolean | Prisma.Incident$tableArgs<ExtArgs>
   releasedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -857,6 +898,7 @@ export type $IncidentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    lossNumber: number
     tableId: number | null
     tableNumber: number | null
     orderId: string | null
@@ -1292,6 +1334,7 @@ export interface Prisma__IncidentClient<T, Null = never, ExtArgs extends runtime
  */
 export interface IncidentFieldRefs {
   readonly id: Prisma.FieldRef<"Incident", 'String'>
+  readonly lossNumber: Prisma.FieldRef<"Incident", 'Int'>
   readonly tableId: Prisma.FieldRef<"Incident", 'Int'>
   readonly tableNumber: Prisma.FieldRef<"Incident", 'Int'>
   readonly orderId: Prisma.FieldRef<"Incident", 'String'>

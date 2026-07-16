@@ -130,6 +130,7 @@ export async function getPaymentTablesSummary(_req: Request, res: Response): Pro
             id: table.id,
             number: table.number,
             status: table.status,
+            reservedName: table.reservedName ?? null,
             mergedIntoNumber: table.mergedInto?.number ?? null,
             mergedSourceNumbers,
             hasActiveOrders: false,
@@ -145,6 +146,7 @@ export async function getPaymentTablesSummary(_req: Request, res: Response): Pro
           id: table.id,
           number: table.number,
           status: table.status,
+          reservedName: table.reservedName ?? null,
           mergedIntoNumber: table.mergedInto?.number ?? null,
           mergedSourceNumbers,
           hasActiveOrders: true,
@@ -484,6 +486,7 @@ export async function finalizeApprovedPayment(params: {
     unitPrice: Number(item.unitPrice),
     subtotal: Number(item.subtotal),
     isTakeaway: item.isTakeaway,
+    includesTaper: item.includesTaper,
   }));
 
   // Numeración serie-correlativo del comprobante (ej. B001-00000123 / F001-00000045)

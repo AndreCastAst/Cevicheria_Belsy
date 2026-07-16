@@ -140,13 +140,12 @@
   function renderCategoriesTable() {
     var tbody = document.getElementById('categories-tbody');
     if (state.categories.length === 0) {
-      tbody.innerHTML = '<tr><td class="px-6 py-6 text-center text-on-surface-variant" colspan="4">No hay categorías de insumos registradas.</td></tr>';
+      tbody.innerHTML = '<tr><td class="px-6 py-6 text-center text-on-surface-variant" colspan="3">No hay categorías de insumos registradas.</td></tr>';
       return;
     }
     tbody.innerHTML = state.categories.map(function (cat) {
       return '<tr>' +
         '<td class="px-6 py-4">' + escHtml(cat.name) + '</td>' +
-        '<td class="px-6 py-4">' + cat.sortOrder + '</td>' +
         '<td class="px-6 py-4">' + (cat.supplies ? cat.supplies.length : 0) + '</td>' +
         '<td class="px-6 py-4 flex gap-2">' +
         '<button class="text-primary hover:underline" data-edit-category="' + escHtml(cat.id) + '">Editar</button>' +
@@ -167,7 +166,6 @@
     document.getElementById('categoryModalTitle').textContent = cat ? 'Editar categoría de insumos' : 'Nueva categoría de insumos';
     document.getElementById('categoryId').value = cat ? cat.id : '';
     document.getElementById('categoryName').value = cat ? cat.name : '';
-    document.getElementById('categorySortOrder').value = cat ? cat.sortOrder : 0;
     openModal('categoryModal');
   }
 
@@ -178,7 +176,6 @@
     var id = document.getElementById('categoryId').value;
     var payload = {
       name: document.getElementById('categoryName').value.trim(),
-      sortOrder: parseInt(document.getElementById('categorySortOrder').value, 10) || 0,
     };
     try {
       if (id) {

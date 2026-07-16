@@ -460,8 +460,16 @@ async function fetchIncidentRecords(start: Date, end: Date) {
 
 type IncidentRecordList = Awaited<ReturnType<typeof fetchIncidentRecords>>;
 
+// Genera un ID de transacción legible y ordenado (TR00000001, PE00000001...)
+// a partir del correlativo autoincremental de cada modelo, sin comprometer
+// la unicidad del id (cuid) real usado internamente (ej. descarga de comprobante).
+function formatTransactionCode(prefix: string, sequenceNumber: number): string {
+  return prefix + String(sequenceNumber).padStart(8, '0');
+}
+
 export interface HistoryRecord {
   id: string;
+  transactionCode: string;
   type: 'PAYMENT' | 'LOSS';
   tableNumber: number | null;
   isTakeaway: boolean;
@@ -480,6 +488,7 @@ export interface HistoryRecord {
 function formatPaymentRecord(p: PaymentRecordList[number]): HistoryRecord {
   return {
     id:               p.id,
+    transactionCode:  formatTransactionCode('TR', p.transactionNumber),
     type:             'PAYMENT',
     tableNumber:      p.table?.number ?? null,
     isTakeaway:       p.isTakeaway,
@@ -499,6 +508,7 @@ function formatPaymentRecord(p: PaymentRecordList[number]): HistoryRecord {
 function formatIncidentRecord(i: IncidentRecordList[number]): HistoryRecord {
   return {
     id:               i.id,
+    transactionCode:  formatTransactionCode('PE', i.lossNumber),
     type:             'LOSS',
     tableNumber:      i.tableNumber,
     isTakeaway:       i.tableId === null,
@@ -631,7 +641,7 @@ export async function exportPaymentHistory(req: Request, res: Response): Promise
       const hora  = new Date(r.createdAt).toLocaleTimeString('es-PE');
       sheet.addRow([
         TYPE_LABEL[r.type] ?? r.type,
-        r.id,
+        r.transactionCode,
         mesa, fecha, hora,
         r.documentType ?? '—',
         r.documentNumber ?? '—',
@@ -645,8 +655,9 @@ export async function exportPaymentHistory(req: Request, res: Response): Promise
     }
 
     // Totals row
+    const totalChangeAmount = records.reduce((sum, r) => sum + r.changeAmount, 0);
     sheet.addRow([]);
-    const totalsRow = sheet.addRow(['', '', '', '', '', '', '', '', '', '', '', 'TOTAL:', totalAmount]);
+    const totalsRow = sheet.addRow(['', '', '', '', '', '', '', '', '', '', totalChangeAmount, 'TOTAL:', totalAmount]);
     totalsRow.font = { bold: true };
     totalsRow.getCell(12).alignment = { horizontal: 'right' };
 

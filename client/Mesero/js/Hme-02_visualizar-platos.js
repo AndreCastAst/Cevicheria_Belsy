@@ -33,6 +33,12 @@
     document.getElementById('takeaway-toggle-wrap').classList.remove('hidden');
   }
 
+  // Para Llevar: nombre obligatorio para identificar el pedido (cocina y mesero
+  // lo ven en las notas del pedido al recibir la notificación).
+  if (isTakeaway) {
+    document.getElementById('takeaway-name-wrap').classList.remove('hidden');
+  }
+
   // ---- Pestañas móvil ----
   var tabCarta = document.getElementById('tab-carta');
   var tabPedido = document.getElementById('tab-pedido');
@@ -154,8 +160,9 @@
             '</label>';
         }
         // Nota Detalles.txt: si el cliente trae su propio taper, no se cobra el recargo.
+        // Si el ítem no admite taper (p. ej. bebidas), la opción ni se muestra.
         var taperRow = '';
-        if (effectiveTakeaway) {
+        if (effectiveTakeaway && entry.admitsTaper !== false) {
           var taperId = 'itaper-' + entry.cartId;
           taperRow =
             '<label class="flex items-center gap-2 cursor-pointer w-max">' +
@@ -229,9 +236,10 @@
 
   function addToCart(item) {
     if (item.stockStatus === 'OUT_OF_STOCK') return;
+    var admitsTaper = item.admitsTaper !== false;
     cart.push({
       cartId: nextCartId++, menuItemId: item.id, name: item.name, price: Number(item.price),
-      isTakeaway: getGlobalTakeaway(), includesTaper: true,
+      isTakeaway: getGlobalTakeaway(), includesTaper: admitsTaper, admitsTaper: admitsTaper,
     });
     renderCart();
     renderItems();
@@ -372,6 +380,18 @@
   // ---- Confirmar pedido ----
   document.getElementById('btn-confirm').addEventListener('click', function () {
     if (cart.length === 0) return;
+
+    // Para Llevar: el nombre de identificación es obligatorio (lo ven cocina y mesero).
+    var takeawayName = '';
+    if (isTakeaway) {
+      takeawayName = document.getElementById('takeaway-name').value.trim();
+      if (!takeawayName) {
+        alert('Escribe un nombre para identificar el pedido.');
+        document.getElementById('takeaway-name').focus();
+        return;
+      }
+    }
+
     var globalTakeaway = getGlobalTakeaway();
     var items = cart.map(function (c) {
       return {
@@ -379,7 +399,10 @@
         includesTaper: c.includesTaper !== false,
       };
     });
-    var notes = document.getElementById('order-notes').value.trim() || undefined;
+    var extraNotes = document.getElementById('order-notes').value.trim();
+    var notes = isTakeaway
+      ? ('Para llevar: ' + takeawayName + (extraNotes ? ' — ' + extraNotes : ''))
+      : (extraNotes || undefined);
 
     var req;
     if (existingOrderId) {

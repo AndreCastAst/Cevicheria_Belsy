@@ -130,10 +130,6 @@
 <span class="material-symbols-outlined text-[20px]">payments</span>
 <span class="font-label-lg text-label-lg">Cobro de Mesas</span>
 </a>
-<a href="Had-02_administracion-menu.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">restaurant_menu</span>
-<span class="font-label-lg text-label-lg">Administración del Menú</span>
-</a>
 <a href="Had-03_gestion-usuarios.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
 <span class="font-label-lg text-label-lg">Gestión de Usuarios</span>
@@ -149,13 +145,9 @@
 <span class="material-symbols-outlined text-[20px]">inventory_2</span>
 <span class="font-label-lg text-label-lg">Control de Almacén</span>
 </a>
-<a href="ver_cocina_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">skillet</span>
-<span class="font-label-lg text-label-lg">Gestión de Cocina</span>
-</a>
-<a href="ver_mapa_mesas_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">table_restaurant</span>
-<span class="font-label-lg text-label-lg">Mapa de Mesas</span>
+<a href="Had-02_administracion-menu.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">restaurant_menu</span>
+<span class="font-label-lg text-label-lg">Administración del Menú</span>
 </a>
 </div>
 <div class="space-y-0.5">
@@ -167,6 +159,14 @@
 <a href="Had-08_graficas-estadisticas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">query_stats</span>
 <span class="font-label-lg text-label-lg">Gráficas y Estadísticas</span>
+</a>
+<a href="ver_cocina_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">skillet</span>
+<span class="font-label-lg text-label-lg">Gestión de Cocina</span>
+</a>
+<a href="ver_mapa_mesas_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">table_restaurant</span>
+<span class="font-label-lg text-label-lg">Mapa de Mesas</span>
 </a>
 </div>
 </div>
@@ -214,9 +214,9 @@ Recetas
 <div class="overflow-x-auto">
 <table class="w-full text-left">
 <thead class="bg-surface-container"><tr class="text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
-<th class="px-6 py-4">Nombre</th><th class="px-6 py-4">Orden</th><th class="px-6 py-4"># Insumos</th><th class="px-6 py-4">Acciones</th>
+<th class="px-6 py-4">Nombre</th><th class="px-6 py-4"># Insumos</th><th class="px-6 py-4">Acciones</th>
 </tr></thead>
-<tbody class="divide-y divide-outline-variant" id="categories-tbody"><tr><td class="px-6 py-4 text-on-surface-variant" colspan="4">Cargando...</td></tr></tbody>
+<tbody class="divide-y divide-outline-variant" id="categories-tbody"><tr><td class="px-6 py-4 text-on-surface-variant" colspan="3">Cargando...</td></tr></tbody>
 </table>
 </div>
 </div>
@@ -282,10 +282,6 @@ Recetas
 <div>
 <label class="block font-label-lg text-label-lg mb-2">Nombre</label>
 <input class="w-full h-touch-target border border-outline rounded-lg px-4 focus:ring-2 focus:ring-primary outline-none" id="categoryName" required type="text">
-</div>
-<div>
-<label class="block font-label-lg text-label-lg mb-2">Orden</label>
-<input class="w-full h-touch-target border border-outline rounded-lg px-4 focus:ring-2 focus:ring-primary outline-none" id="categorySortOrder" min="0" type="number" value="0">
 </div>
 <div class="flex justify-end gap-3 pt-4">
 <button class="modal-close px-6 h-touch-target font-label-lg rounded-lg hover:bg-surface-container-high" type="button">Cancelar</button>

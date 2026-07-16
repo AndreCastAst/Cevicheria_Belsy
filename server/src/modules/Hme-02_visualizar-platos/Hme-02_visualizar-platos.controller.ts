@@ -5,6 +5,7 @@ import { getIo } from '../../shared/services/socket.service';
 import { broadcastTablesUpdate } from '../Hme-01_mapa-mesas/Hme-01_mapa-mesas.controller';
 import { tableLabelSelect, formatTableLabel } from '../../shared/utils/table-label';
 import { checkStockForItems, deductStockWithinTx, syncAfterStockChange } from '../Had-05_control-almacen'; // Had-06 -NUEVOv7
+import { TAKEAWAY_SURCHARGE } from '../../shared/config/pricing';
 
 const orderItemSchema = z.object({
   menuItemId: z.string().min(1),
@@ -33,10 +34,8 @@ function generateCode(): string {
   return `ORD-${ts}-${rand}`;
 }
 
-// Recargo por plato "para llevar": S/ 1.00 adicional por cada unidad marcada
-// como para llevar. Se aplica sobre el precio base del plato, salvo que el
-// cliente traiga su propio taper (includesTaper=false, Detalles.txt nota).
-const TAKEAWAY_SURCHARGE = 1;
+// Recargo por plato "para llevar": se aplica sobre el precio base del plato,
+// salvo que el cliente traiga su propio taper (includesTaper=false, Detalles.txt nota).
 function unitPriceFor(basePrice: number, isTakeaway?: boolean, includesTaper?: boolean): number {
   return basePrice + (isTakeaway && includesTaper !== false ? TAKEAWAY_SURCHARGE : 0);
 }
@@ -89,6 +88,11 @@ export async function createOrder(req: Request, res: Response): Promise<void> {
         res.status(400).json({ error: 'Esta mesa está fusionada con otra. Añade los pedidos a la mesa de destino.' });
         return;
       }
+      // Una mesa reservada no admite ninguna interacción hasta liberarse.
+      if (tbl?.status === 'RESERVED') {
+        res.status(400).json({ error: 'Esta mesa está reservada. Libérala antes de tomar un pedido.' });
+        return;
+      }
     }
 
     const menuItemIds = items.map((i) => i.menuItemId);
@@ -113,8 +117,10 @@ export async function createOrder(req: Request, res: Response): Promise<void> {
 
     const now = new Date();
     const total = items.reduce((sum, item) => {
-      const basePrice = Number(menuItemMap.get(item.menuItemId)!.price);
-      const price = unitPriceFor(basePrice, item.isTakeaway, item.includesTaper);
+      const menuItemForTotal = menuItemMap.get(item.menuItemId)!;
+      // Ítems que no admiten taper nunca cobran el recargo, sin importar lo enviado por el cliente
+      const effectiveIncludesTaper = menuItemForTotal.admitsTaper ? item.includesTaper : false;
+      const price = unitPriceFor(Number(menuItemForTotal.price), item.isTakeaway, effectiveIncludesTaper);
       return sum + price * item.quantity;
     }, 0);
 
@@ -134,7 +140,8 @@ export async function createOrder(req: Request, res: Response): Promise<void> {
           items: {
             create: items.flatMap((item) => {
               const menuItem = menuItemMap.get(item.menuItemId)!;
-              const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway, item.includesTaper);
+              const effectiveIncludesTaper = menuItem.admitsTaper ? item.includesTaper : false;
+              const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway, effectiveIncludesTaper);
               // Non-preparable items (drinks) are immediately READY — no kitchen step needed
               const isPrep = menuItem.isPreparable;
               return Array.from({ length: item.quantity }, () => ({
@@ -145,7 +152,7 @@ export async function createOrder(req: Request, res: Response): Promise<void> {
                 status: (isPrep ? 'PENDING' : 'READY') as 'PENDING' | 'READY',
                 readyAt: isPrep ? undefined : now,
                 isTakeaway: item.isTakeaway,
-                includesTaper: item.includesTaper,
+                includesTaper: effectiveIncludesTaper,
               }));
             }),
           },
@@ -282,7 +289,9 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
       // Order was closed — create a new PENDING order for the same table
       const now2 = new Date();
       const total = items.reduce((sum, item) => {
-        const price = unitPriceFor(Number(menuItemMap.get(item.menuItemId)!.price), item.isTakeaway, item.includesTaper);
+        const menuItemForTotal = menuItemMap.get(item.menuItemId)!;
+        const effectiveIncludesTaper = menuItemForTotal.admitsTaper ? item.includesTaper : false;
+        const price = unitPriceFor(Number(menuItemForTotal.price), item.isTakeaway, effectiveIncludesTaper);
         return sum + price * item.quantity;
       }, 0);
       const hasPrep2    = items.some((i) =>  menuItemMap.get(i.menuItemId)!.isPreparable);
@@ -301,7 +310,8 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
             items: {
               create: items.flatMap((item) => {
                 const menuItem = menuItemMap.get(item.menuItemId)!;
-                const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway, item.includesTaper);
+                const effectiveIncludesTaper = menuItem.admitsTaper ? item.includesTaper : false;
+                const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway, effectiveIncludesTaper);
                 const isPrep = menuItem.isPreparable;
                 return Array.from({ length: item.quantity }, () => ({
                   menuItemId: item.menuItemId,
@@ -311,7 +321,7 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
                   status: (isPrep ? 'PENDING' : 'READY') as 'PENDING' | 'READY',
                   readyAt: isPrep ? undefined : now2,
                   isTakeaway: item.isTakeaway,
-                  includesTaper: item.includesTaper,
+                  includesTaper: effectiveIncludesTaper,
                 }));
               }),
             },
@@ -359,7 +369,9 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
     if (order.status === 'IN_PROGRESS' || order.status === 'READY') {
       const now3 = new Date();
       const total = items.reduce((sum, item) => {
-        const price = unitPriceFor(Number(menuItemMap.get(item.menuItemId)!.price), item.isTakeaway, item.includesTaper);
+        const menuItemForTotal = menuItemMap.get(item.menuItemId)!;
+        const effectiveIncludesTaper = menuItemForTotal.admitsTaper ? item.includesTaper : false;
+        const price = unitPriceFor(Number(menuItemForTotal.price), item.isTakeaway, effectiveIncludesTaper);
         return sum + price * item.quantity;
       }, 0);
       const hasPrep3    = items.some((i) =>  menuItemMap.get(i.menuItemId)!.isPreparable);
@@ -379,7 +391,8 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
             items: {
               create: items.flatMap((item) => {
                 const menuItem = menuItemMap.get(item.menuItemId)!;
-                const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway, item.includesTaper);
+                const effectiveIncludesTaper = menuItem.admitsTaper ? item.includesTaper : false;
+                const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway, effectiveIncludesTaper);
                 const isPrep = menuItem.isPreparable;
                 return Array.from({ length: item.quantity }, () => ({
                   menuItemId: item.menuItemId,
@@ -389,7 +402,7 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
                   status: (isPrep ? 'PENDING' : 'READY') as 'PENDING' | 'READY',
                   readyAt: isPrep ? undefined : now3,
                   isTakeaway: item.isTakeaway,
-                  includesTaper: item.includesTaper,
+                  includesTaper: effectiveIncludesTaper,
                 }));
               }),
             },
@@ -447,7 +460,8 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
     const newItems = await Promise.all(
       items.flatMap((item) => {
         const menuItem = menuItemMap.get(item.menuItemId)!;
-        const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway, item.includesTaper);
+        const effectiveIncludesTaper = menuItem.admitsTaper ? item.includesTaper : false;
+        const unitPrice = unitPriceFor(Number(menuItem.price), item.isTakeaway, effectiveIncludesTaper);
         const isPrep = menuItem.isPreparable;
         return Array.from({ length: item.quantity }, () =>
           prisma.orderItem.create({
@@ -460,7 +474,7 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
               status: isPrep ? 'PENDING' : 'READY',
               readyAt: isPrep ? undefined : now4,
               isTakeaway: item.isTakeaway,
-              includesTaper: item.includesTaper,
+              includesTaper: effectiveIncludesTaper,
             },
             include: { menuItem: { select: { name: true, isPreparable: true } } },
           })
@@ -471,7 +485,9 @@ export async function addOrderItems(req: Request, res: Response): Promise<void> 
     // Mantener el total del pedido al día con los ítems añadidos (incl. recargo
     // por "para llevar"), de modo que la cuenta refleje el monto correcto.
     const addedTotal = items.reduce((sum, item) => {
-      const price = unitPriceFor(Number(menuItemMap.get(item.menuItemId)!.price), item.isTakeaway, item.includesTaper);
+      const menuItemForTotal = menuItemMap.get(item.menuItemId)!;
+      const effectiveIncludesTaper = menuItemForTotal.admitsTaper ? item.includesTaper : false;
+      const price = unitPriceFor(Number(menuItemForTotal.price), item.isTakeaway, effectiveIncludesTaper);
       return sum + price * item.quantity;
     }, 0);
     await prisma.order.update({

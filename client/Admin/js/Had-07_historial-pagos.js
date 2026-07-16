@@ -17,6 +17,11 @@
 
   var METHOD_LABEL = { CASH: 'Efectivo', QR: 'QR / Yape', YAPE: 'Yape' };
 
+  // Último rango efectivamente buscado (tras presionar "Buscar"). Exportar Excel
+  // siempre usa este rango, no el valor actual de los inputs si aún no se buscó.
+  var lastSearchedStart = null;
+  var lastSearchedEnd   = null;
+
   // ── Auth helper ───────────────────────────────────────────────────────────────
 
   function getToken() {
@@ -165,7 +170,11 @@
     searchBtn.textContent = 'Buscando...';
     try {
       var data = await apiReq('GET', '/reports/payments?startDate=' + start + '&endDate=' + end);
-      if (data !== null) renderPayments(data);
+      if (data !== null) {
+        renderPayments(data);
+        lastSearchedStart = start;
+        lastSearchedEnd   = end;
+      }
     } catch (err) {
       CB.alert(err.message || 'Error al cargar el historial.');
       renderEmpty('Error al cargar los pagos.');
@@ -178,16 +187,20 @@
   function reset() {
     startDateInput.value = '';
     endDateInput.value   = '';
+    lastSearchedStart = null;
+    lastSearchedEnd   = null;
     renderEmpty('Selecciona un rango de fechas y presiona Buscar.');
   }
 
   // ── Export Excel (blob download — no apiReq) ──────────────────────────────────
+  // Exporta siempre el mismo rango que se muestra en pantalla (el último buscado
+  // con el botón Buscar), no el valor sin confirmar de los inputs de fecha.
 
   function exportExcel() {
-    var start = startDateInput.value;
-    var end   = endDateInput.value;
+    var start = lastSearchedStart;
+    var end   = lastSearchedEnd;
     if (!start || !end) {
-      CB.alert('Selecciona una fecha de inicio y una fecha de fin antes de exportar.');
+      CB.alert('Presiona Buscar antes de exportar para definir el rango a exportar.');
       return;
     }
     fetch(API_BASE + '/reports/payments/export?startDate=' + start + '&endDate=' + end, {

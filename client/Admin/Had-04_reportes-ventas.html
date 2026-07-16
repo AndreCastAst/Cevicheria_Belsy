@@ -129,10 +129,6 @@
 <span class="material-symbols-outlined text-[20px]">payments</span>
 <span class="font-label-lg text-label-lg">Cobro de Mesas</span>
 </a>
-<a href="Had-02_administracion-menu.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">restaurant_menu</span>
-<span class="font-label-lg text-label-lg">Administración del Menú</span>
-</a>
 <a href="Had-03_gestion-usuarios.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
 <span class="font-label-lg text-label-lg">Gestión de Usuarios</span>
@@ -148,13 +144,9 @@
 <span class="material-symbols-outlined text-[20px]">inventory_2</span>
 <span class="font-label-lg text-label-lg">Control de Almacén</span>
 </a>
-<a href="ver_cocina_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">skillet</span>
-<span class="font-label-lg text-label-lg">Gestión de Cocina</span>
-</a>
-<a href="ver_mapa_mesas_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">table_restaurant</span>
-<span class="font-label-lg text-label-lg">Mapa de Mesas</span>
+<a href="Had-02_administracion-menu.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">restaurant_menu</span>
+<span class="font-label-lg text-label-lg">Administración del Menú</span>
 </a>
 </div>
 <div class="space-y-0.5">
@@ -167,16 +159,24 @@
 <span class="material-symbols-outlined text-[20px]">query_stats</span>
 <span class="font-label-lg text-label-lg">Gráficas y Estadísticas</span>
 </a>
+<a href="ver_cocina_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">skillet</span>
+<span class="font-label-lg text-label-lg">Gestión de Cocina</span>
+</a>
+<a href="ver_mapa_mesas_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">table_restaurant</span>
+<span class="font-label-lg text-label-lg">Mapa de Mesas</span>
+</a>
 </div>
 </div>
 </nav>
 <main class="pt-touch-target ml-64 min-h-screen p-margin">
 <div class="max-w-container-max mx-auto space-y-gutter">
-<section class="bg-surface-container-lowest p-gutter rounded-xl border border-outline-variant shadow-sm flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div class="space-y-2"><p class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Caja y reportes</p><h1 class="font-display-lg text-display-lg text-on-surface">Reportes de Ventas</h1><p class="text-body-md text-on-surface-variant max-w-2xl">Consulta el reporte del día, exporta el detalle a Excel y ejecuta el cierre de caja con confirmación.</p></div><div class="flex flex-wrap gap-3"><button class="px-5 h-touch-target rounded-lg bg-primary text-on-primary font-label-lg shadow-sm" id="exportReportBtn">Exportar Excel</button><button class="px-5 h-touch-target rounded-lg border border-error text-error font-label-lg hover:bg-error-container" id="closeCashBtn">Cerrar caja</button></div></section>
-<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter"><div class="bg-primary text-on-primary p-gutter rounded-xl shadow-md"><p class="font-label-lg text-label-lg opacity-80">Total vendido hoy</p><h2 class="font-headline-lg text-headline-lg" id="stat-total-sales">—</h2></div><div class="bg-secondary text-on-secondary p-gutter rounded-xl shadow-md"><p class="font-label-lg text-label-lg opacity-80">Mesas atendidas</p><h2 class="font-headline-lg text-headline-lg" id="stat-tables-served">—</h2></div><div class="bg-tertiary-container text-on-tertiary-container p-gutter rounded-xl shadow-md"><p class="font-label-lg text-label-lg opacity-80">Pedidos completados</p><h2 class="font-headline-lg text-headline-lg" id="stat-total-orders">—</h2></div></section>
+<section class="bg-surface-container-lowest p-gutter rounded-xl border border-outline-variant shadow-sm flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div class="space-y-2"><p class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Caja y reportes</p><h1 class="font-display-lg text-display-lg text-on-surface">Reportes de Ventas</h1><p class="text-body-md text-on-surface-variant max-w-2xl">Consulta el reporte de la jornada, exporta el detalle a Excel y ejecuta el cierre de caja con confirmación.</p></div><div class="flex flex-wrap gap-3"><button class="px-5 h-touch-target rounded-lg bg-primary text-on-primary font-label-lg shadow-sm" id="exportReportBtn">Exportar Excel</button><button class="px-5 h-touch-target rounded-lg border border-error text-error font-label-lg hover:bg-error-container" id="closeCashBtn">Cerrar caja</button></div></section>
+<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter"><div class="bg-primary text-on-primary p-gutter rounded-xl shadow-md"><p class="font-label-lg text-label-lg opacity-80">Total vendido en la jornada</p><h2 class="font-headline-lg text-headline-lg" id="stat-total-sales">—</h2></div><div class="bg-secondary text-on-secondary p-gutter rounded-xl shadow-md"><p class="font-label-lg text-label-lg opacity-80">Mesas atendidas</p><h2 class="font-headline-lg text-headline-lg" id="stat-tables-served">—</h2></div><div class="bg-tertiary-container text-on-tertiary-container p-gutter rounded-xl shadow-md"><p class="font-label-lg text-label-lg opacity-80">Pedidos completados</p><h2 class="font-headline-lg text-headline-lg" id="stat-total-orders">—</h2></div></section>
 <section class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant overflow-hidden">
   <div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between">
-    <h2 class="font-headline-md text-headline-md">Detalle del día</h2>
+    <h2 class="font-headline-md text-headline-md">Detalle de la Jornada</h2>
     <span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant" id="report-row-count">—</span>
   </div>
   <div id="detail-chips" class="px-6 py-4 flex flex-wrap gap-3 border-b border-outline-variant"></div>

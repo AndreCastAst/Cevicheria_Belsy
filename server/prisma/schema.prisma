@@ -71,7 +71,8 @@ model MenuItem {
   description  String?
   price        Decimal     @db.Decimal(10, 2)
   stockStatus  StockStatus @default(AVAILABLE)
-  isPreparable Boolean     @default(true)
+  isPreparable Boolean     @default(true) // "Pasa por cocina": false = va directo a Listos, el cocinero no lo ve
+  admitsTaper  Boolean     @default(true) // "Admite taper": si el ítem puede marcarse con taper al pedirse
   isActive     Boolean     @default(true) // soft-delete: platos con historial de pedidos se ocultan en vez de borrarse
   imageUrl     String?
   categoryId   String
@@ -90,8 +91,9 @@ model MenuItem {
 model DiningTable {
   id           Int      @id @default(autoincrement())
   number       Int      @unique
-  status       String   @default("FREE")
+  status       String   @default("FREE") // FREE | OCCUPIED | MERGED | PAID | RESERVED
   mergedIntoId Int?
+  reservedName String?  // nombre de identificación cuando status = RESERVED
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -120,6 +122,7 @@ model User {
   orders          Order[]        @relation("OrderCreatedBy")
   deliveredOrders Order[]        @relation("OrderDeliveredBy")
   payments        Payment[]
+  refundsConfirmed Payment[]     @relation("PaymentRefundConfirmedBy")
   closures        DailyClosure[]
   incidents       Incident[]     // -EDITADOv6
 
@@ -195,6 +198,7 @@ model DailyClosure {
 
 model Payment {
   id               String   @id @default(cuid())
+  transactionNumber Int     @unique @default(autoincrement()) // correlativo legible: TR00000001, TR00000002...
   orderId          String?
   tableId          Int?
   receivedById     String
@@ -212,18 +216,41 @@ model Payment {
   pdfPath          String?
   createdAt        DateTime @default(now())
 
-  // ── Pasarela de pago asíncrona (MercadoPago / Had-10) ─────────────────────
-  status               String  @default("APPROVED") // PENDING | APPROVED | REJECTED | CANCELLED
-  provider             String? // null = registrado manualmente (CASH/QR); "MERCADOPAGO" = pasarela
+  // ── Pasarela de pago asíncrona (MercadoPago / Had-10, TAYPI, Flow) ─────────
+  status               String  @default("APPROVED") // PENDING | APPROVED | REJECTED | CANCELLED | REFUND_PENDING
+  provider             String? // null = registrado manualmente (CASH/QR); "MERCADOPAGO" | "TAYPI" | "FLOW" = pasarela
   providerPreferenceId String? // id de la preference de Checkout Pro
-  providerPaymentId    String? @unique // payment.id que devuelve MercadoPago al aprobar
+  providerPaymentId    String? @unique // payment.id que devuelve MercadoPago/TAYPI/Flow al aprobar
   pendingItemIds       Json?   // snapshot de orderItemIds elegidos al crear la preferencia
+  rawWebhookPayload    Json?   // payload crudo del último webhook recibido, para auditoría/conciliación
+  expiresAt            DateTime? // vencimiento del QR dinámico (TAYPI/Flow); usado para expirar pagos PENDING sin respuesta
+
+  // ── Flow: pago por QR con monto insuficiente (status REFUND_PENDING) ──────
+  // El pago NO se registra (los ítems siguen sin cobrar) hasta que el cajero
+  // confirme que devolvió el dinero recibido de vuelta al cliente.
+  refundConfirmedAt   DateTime?
+  refundConfirmedById String?
+  refundConfirmedBy   User?    @relation("PaymentRefundConfirmedBy", fields: [refundConfirmedById], references: [id])
 
   order      Order?       @relation(fields: [orderId], references: [id])
   table      DiningTable? @relation(fields: [tableId], references: [id])
   receivedBy User         @relation(fields: [receivedById], references: [id])
 
   @@map("payments")
+}
+
+// ─── WEBHOOK LOG ──────────────────────────────────────────────────────────────
+// Traza de auditoría de TODO hit a un webhook de pasarela de pago (firma válida
+// o no), para investigar intentos falsos y para la conciliación diaria.
+model WebhookLog {
+  id          String   @id @default(cuid())
+  provider    String   // "TAYPI" | "MERCADOPAGO"
+  headers     Json
+  payload     Json
+  signatureOk Boolean
+  receivedAt  DateTime @default(now())
+
+  @@map("webhook_logs")
 }
 
 // ─── SUPPLY CATEGORY ─────────────────────────────────────────────────────────
@@ -280,6 +307,7 @@ model RecipeItem {
 
 model Incident {
   id            String   @id @default(cuid())
+  lossNumber    Int      @unique @default(autoincrement()) // correlativo legible: PE00000001, PE00000002...
   tableId       Int?                        // mesa afectada (null = para llevar)
   tableNumber   Int?                        // snapshot para historial
   orderId       String?                     // order completo liberado (null si es por ítem)

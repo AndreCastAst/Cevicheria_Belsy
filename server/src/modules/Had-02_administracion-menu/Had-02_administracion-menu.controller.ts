@@ -30,6 +30,7 @@ export async function getCategories(_req: Request, res: Response): Promise<void>
             imageUrl: true,
             stockStatus: true,
             isPreparable: true,
+            admitsTaper: true,
           },
           orderBy: { name: 'asc' },
         },
@@ -58,6 +59,7 @@ export async function getAdminCategories(_req: Request, res: Response): Promise<
             imageUrl: true,
             stockStatus: true,
             isPreparable: true,
+            admitsTaper: true,
           },
           orderBy: { name: 'asc' },
         },
@@ -164,7 +166,10 @@ const createMenuItemSchema = z.object({
   description: z.string().max(300).optional().nullable(),
   price: z.number().positive(),
   categoryId: z.string().min(1),
-  isPreparable: z.boolean().default(true),
+  // Obligatorios al crear: "Pasa por cocina" y "Admite taper" (sin default —
+  // el admin debe elegirlos explícitamente en el formulario de creación).
+  isPreparable: z.boolean(),
+  admitsTaper: z.boolean(),
 });
 
 export async function createMenuItem(req: Request, res: Response): Promise<void> {
@@ -174,7 +179,7 @@ export async function createMenuItem(req: Request, res: Response): Promise<void>
       res.status(400).json({ error: result.error.flatten() });
       return;
     }
-    const { name, description, price, categoryId, isPreparable } = result.data;
+    const { name, description, price, categoryId, isPreparable, admitsTaper } = result.data;
 
     const categoryExists = await prisma.category.findUnique({ where: { id: categoryId } });
     if (!categoryExists) {
@@ -189,6 +194,7 @@ export async function createMenuItem(req: Request, res: Response): Promise<void>
         price,
         categoryId,
         isPreparable,
+        admitsTaper,
         stockStatus: 'AVAILABLE',
       },
     });
@@ -210,6 +216,7 @@ const updateMenuItemSchema = z.object({
   price: z.number().positive().optional(),
   categoryId: z.string().min(1).optional(),
   isPreparable: z.boolean().optional(),
+  admitsTaper: z.boolean().optional(),
 });
 
 export async function updateMenuItem(req: Request, res: Response): Promise<void> {

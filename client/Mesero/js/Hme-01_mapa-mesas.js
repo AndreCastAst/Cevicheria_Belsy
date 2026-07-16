@@ -18,6 +18,12 @@
 
   document.getElementById('btn-logout').addEventListener('click', function () { CB.logout(); });
 
+  function escHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+
   function apiFetch(path) {
     var token = sessionStorage.getItem(CB.CONFIG.STORAGE_KEY_TOKEN);
     return fetch(CB.CONFIG.API_BASE + path, {
@@ -142,6 +148,97 @@
     }).catch(function (err) {
       showAlert(err.message || 'Error al mover el pedido.');
     });
+  }
+
+  // ── Reservar mesa ──────────────────────────────────────────────────────────
+
+  // Reservable: mesa libre individual, o un grupo ya fusionado sin pedidos
+  // activos (fusión "libre"). Una mesa ya reservada u ocupada no califica.
+  function isReservable(t) {
+    if (t.status === 'FREE') return true;
+    var isCombined = (t.mergedSourceNumbers && t.mergedSourceNumbers.length > 0);
+    return t.status === 'OCCUPIED' && isCombined && !t.hasActiveOrders;
+  }
+
+  function reserveTable(tableId, name) {
+    var token = sessionStorage.getItem(CB.CONFIG.STORAGE_KEY_TOKEN);
+    return fetch(CB.CONFIG.API_BASE + '/tables/' + tableId + '/reserve', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ name: name }),
+    }).then(function (r) {
+      return r.json().then(function (data) {
+        if (!r.ok) throw new Error(data.error || 'No se pudo reservar la mesa');
+        return data;
+      });
+    }).then(function () {
+      loadTables();
+    }).catch(function (err) {
+      showAlert(err.message || 'Error al reservar la mesa.');
+    });
+  }
+
+  // Libera la reserva. Se llama automáticamente al presionar la mesa reservada.
+  function releaseReservation(tableId) {
+    var token = sessionStorage.getItem(CB.CONFIG.STORAGE_KEY_TOKEN);
+    return fetch(CB.CONFIG.API_BASE + '/tables/' + tableId + '/release-reservation', {
+      method: 'PATCH',
+      headers: { 'Authorization': 'Bearer ' + token },
+    }).then(function (r) {
+      return r.json().then(function (data) {
+        if (!r.ok) throw new Error(data.error || 'No se pudo liberar la mesa');
+        return data;
+      });
+    }).then(function () {
+      loadTables();
+    }).catch(function (err) {
+      showAlert(err.message || 'Error al liberar la mesa.');
+      loadTables();
+    });
+  }
+
+  // Modal "Reservar Mesa": elegir mesa libre (individual o fusionada) y nombre.
+  function showReserveModal() {
+    var reservable = lastRealTables.filter(isReservable);
+    if (reservable.length === 0) { showAlert('No hay mesas libres para reservar.'); return; }
+
+    var optionsHtml = reservable.map(function (t) {
+      return '<option value="' + t.id + '">Mesa ' + escHtml(tableLabel(t)) + '</option>';
+    }).join('');
+
+    var overlay = document.createElement('div');
+    overlay.className = 'fixed inset-0 z-[1100] flex items-center justify-center bg-black/40 p-4';
+    overlay.innerHTML =
+      '<div class="bg-surface rounded-xl shadow-lg max-w-sm w-full p-gutter flex flex-col gap-4">' +
+        '<div class="flex items-center gap-3">' +
+          '<span class="material-symbols-outlined text-[#b45309]" style="font-variation-settings:\'FILL\' 1">event_seat</span>' +
+          '<h2 class="font-headline-sm text-headline-sm text-on-surface flex-1">Reservar Mesa</h2>' +
+        '</div>' +
+        '<label class="font-label-lg text-label-lg text-on-surface">Mesa a reservar' +
+          '<select id="rsv-table" class="mt-1 w-full h-touch-target-min px-3 rounded-lg border border-outline-variant bg-surface text-on-surface">' + optionsHtml + '</select>' +
+        '</label>' +
+        '<label class="font-label-lg text-label-lg text-on-surface">Nombre de la reserva' +
+          '<input id="rsv-name" type="text" maxlength="100" class="mt-1 w-full h-touch-target-min px-3 rounded-lg border border-outline-variant bg-surface text-on-surface" placeholder="Ej: Juan Pérez">' +
+        '</label>' +
+        '<div class="flex justify-end gap-2 mt-2">' +
+          '<button data-act="cancel" class="h-touch-target-min px-5 rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high transition-colors">Cancelar</button>' +
+          '<button data-act="ok" class="h-touch-target-min px-5 rounded-full font-label-lg text-label-lg bg-[#d97706] text-white hover:opacity-90 transition-opacity">Reservar</button>' +
+        '</div>' +
+      '</div>';
+    function close() { overlay.remove(); }
+    overlay.addEventListener('click', function (e) {
+      var act = e.target.getAttribute && e.target.getAttribute('data-act');
+      if (e.target === overlay || act === 'cancel') {
+        close();
+      } else if (act === 'ok') {
+        var tableId = overlay.querySelector('#rsv-table').value;
+        var name = overlay.querySelector('#rsv-name').value.trim();
+        if (!name) { showAlert('Escribe un nombre para la reserva.'); return; }
+        close();
+        reserveTable(tableId, name);
+      }
+    });
+    document.body.appendChild(overlay);
   }
 
   // Modal "Mover pedido": elegir mesa ocupada (origen) y mesa libre (destino).
@@ -320,6 +417,7 @@
       realTables.forEach(function (table) {
         var isFree = table.status === 'FREE';
         var isPaid = table.status === 'PAID';
+        var isReserved = table.status === 'RESERVED';
         var label = tableLabel(table);
         var isCombined = (table.mergedSourceNumbers && table.mergedSourceNumbers.length > 0);
         // Etiquetas combinadas ("1 + 2") usan una tipografía algo menor para que entren.
@@ -347,6 +445,19 @@
             '<span class="material-symbols-outlined absolute top-4 right-4 text-[#16a34a] text-[20px]">lock_open</span>' +
             '<span class="' + numClass + ' text-[#14532d] mb-3">' + label + '</span>' +
             '<div class="bg-[#86efac] text-[#14532d] px-4 py-1.5 rounded-full font-label-md text-label-md uppercase tracking-wide">Por liberar</div>';
+        } else if (isReserved) {
+          card.className = 'w-full max-w-[220px] aspect-square bg-[#fef3c7] rounded-xl shadow-sm flex flex-col items-center justify-center p-4 relative ring-2 ring-[#f59e0b] hover:shadow-md transition-all';
+          card.innerHTML =
+            '<span class="material-symbols-outlined absolute top-4 right-4 text-[#b45309]" style="font-variation-settings:\'FILL\' 1">event_seat</span>' +
+            '<span class="' + numClass + ' text-[#78350f] mb-2">' + label + '</span>' +
+            '<span class="font-label-md text-label-md text-[#92400e] mb-2 text-center truncate max-w-full px-2">' + escHtml(table.reservedName || '') + '</span>' +
+            '<div class="bg-[#fde68a] text-[#78350f] px-4 py-1.5 rounded-full font-label-md text-label-md uppercase tracking-wide">Reservada · toca para liberar</div>';
+          // Se libera automáticamente al presionarla: sin confirmación ni otra
+          // interacción (no es arrastrable, no navega a tomar pedido).
+          card.addEventListener('click', function () {
+            if (dragJustEnded) return;
+            releaseReservation(table.id);
+          });
         } else {
           // OCCUPIED (incluye mesas combinadas tras una fusión)
           // Una fusión SIN pedidos se puede separar para liberar las mesas.
@@ -420,6 +531,9 @@
 
   var btnMover = document.getElementById('btn-mover-pedido');
   if (btnMover) btnMover.addEventListener('click', showMoveOrderModal);
+
+  var btnReservar = document.getElementById('btn-reservar-mesa');
+  if (btnReservar) btnReservar.addEventListener('click', showReserveModal);
 
   if (CB.socket) {
     CB.joinRoom('waiters');

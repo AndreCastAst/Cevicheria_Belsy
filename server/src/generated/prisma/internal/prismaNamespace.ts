@@ -392,6 +392,7 @@ export const ModelName = {
   OrderItem: 'OrderItem',
   DailyClosure: 'DailyClosure',
   Payment: 'Payment',
+  WebhookLog: 'WebhookLog',
   SupplyCategory: 'SupplyCategory',
   Supply: 'Supply',
   RecipeItem: 'RecipeItem',
@@ -412,7 +413,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "category" | "menuItem" | "diningTable" | "user" | "order" | "orderItem" | "dailyClosure" | "payment" | "supplyCategory" | "supply" | "recipeItem" | "incident" | "businessSettings"
+    modelProps: "category" | "menuItem" | "diningTable" | "user" | "order" | "orderItem" | "dailyClosure" | "payment" | "webhookLog" | "supplyCategory" | "supply" | "recipeItem" | "incident" | "businessSettings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1008,6 +1009,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WebhookLog: {
+      payload: Prisma.$WebhookLogPayload<ExtArgs>
+      fields: Prisma.WebhookLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WebhookLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebhookLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WebhookLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebhookLogPayload>
+        }
+        findFirst: {
+          args: Prisma.WebhookLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebhookLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WebhookLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebhookLogPayload>
+        }
+        findMany: {
+          args: Prisma.WebhookLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebhookLogPayload>[]
+        }
+        create: {
+          args: Prisma.WebhookLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebhookLogPayload>
+        }
+        createMany: {
+          args: Prisma.WebhookLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WebhookLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebhookLogPayload>[]
+        }
+        delete: {
+          args: Prisma.WebhookLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebhookLogPayload>
+        }
+        update: {
+          args: Prisma.WebhookLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebhookLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.WebhookLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WebhookLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WebhookLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebhookLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.WebhookLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebhookLogPayload>
+        }
+        aggregate: {
+          args: Prisma.WebhookLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWebhookLog>
+        }
+        groupBy: {
+          args: Prisma.WebhookLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebhookLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WebhookLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebhookLogCountAggregateOutputType> | number
+        }
+      }
+    }
     SupplyCategory: {
       payload: Prisma.$SupplyCategoryPayload<ExtArgs>
       fields: Prisma.SupplyCategoryFieldRefs
@@ -1436,6 +1511,7 @@ export const MenuItemScalarFieldEnum = {
   price: 'price',
   stockStatus: 'stockStatus',
   isPreparable: 'isPreparable',
+  admitsTaper: 'admitsTaper',
   isActive: 'isActive',
   imageUrl: 'imageUrl',
   categoryId: 'categoryId',
@@ -1451,6 +1527,7 @@ export const DiningTableScalarFieldEnum = {
   number: 'number',
   status: 'status',
   mergedIntoId: 'mergedIntoId',
+  reservedName: 'reservedName',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1527,6 +1604,7 @@ export type DailyClosureScalarFieldEnum = (typeof DailyClosureScalarFieldEnum)[k
 
 export const PaymentScalarFieldEnum = {
   id: 'id',
+  transactionNumber: 'transactionNumber',
   orderId: 'orderId',
   tableId: 'tableId',
   receivedById: 'receivedById',
@@ -1547,10 +1625,26 @@ export const PaymentScalarFieldEnum = {
   provider: 'provider',
   providerPreferenceId: 'providerPreferenceId',
   providerPaymentId: 'providerPaymentId',
-  pendingItemIds: 'pendingItemIds'
+  pendingItemIds: 'pendingItemIds',
+  rawWebhookPayload: 'rawWebhookPayload',
+  expiresAt: 'expiresAt',
+  refundConfirmedAt: 'refundConfirmedAt',
+  refundConfirmedById: 'refundConfirmedById'
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const WebhookLogScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  headers: 'headers',
+  payload: 'payload',
+  signatureOk: 'signatureOk',
+  receivedAt: 'receivedAt'
+} as const
+
+export type WebhookLogScalarFieldEnum = (typeof WebhookLogScalarFieldEnum)[keyof typeof WebhookLogScalarFieldEnum]
 
 
 export const SupplyCategoryScalarFieldEnum = {
@@ -1592,6 +1686,7 @@ export type RecipeItemScalarFieldEnum = (typeof RecipeItemScalarFieldEnum)[keyof
 
 export const IncidentScalarFieldEnum = {
   id: 'id',
+  lossNumber: 'lossNumber',
   tableId: 'tableId',
   tableNumber: 'tableNumber',
   orderId: 'orderId',
@@ -1631,6 +1726,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1956,6 +2058,7 @@ export type GlobalOmitConfig = {
   orderItem?: Prisma.OrderItemOmit
   dailyClosure?: Prisma.DailyClosureOmit
   payment?: Prisma.PaymentOmit
+  webhookLog?: Prisma.WebhookLogOmit
   supplyCategory?: Prisma.SupplyCategoryOmit
   supply?: Prisma.SupplyOmit
   recipeItem?: Prisma.RecipeItemOmit

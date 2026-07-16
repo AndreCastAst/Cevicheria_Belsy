@@ -26,7 +26,16 @@ app.use(cors({
   origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
   credentials: true,
 }));
-app.use(express.json());
+// { verify } captura el Buffer crudo del body en req.rawBody sin alterar el
+// comportamiento de express.json() para el resto de rutas — lo usa el webhook
+// de TAYPI para recalcular la firma HMAC exactamente sobre los bytes originales.
+app.use(express.json({
+  verify: (req, _res, buf) => { (req as express.Request & { rawBody?: Buffer }).rawBody = buf; },
+}));
+// Flow envía su webhook de confirmación como application/x-www-form-urlencoded
+// (no JSON) — express.json() lo ignora, así que se necesita este middleware
+// adicional para poder leer req.body.token en esa ruta.
+app.use(express.urlencoded({ extended: true }));
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

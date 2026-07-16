@@ -41,6 +41,7 @@ export type MenuItemMinAggregateOutputType = {
   price: runtime.Decimal | null
   stockStatus: $Enums.StockStatus | null
   isPreparable: boolean | null
+  admitsTaper: boolean | null
   isActive: boolean | null
   imageUrl: string | null
   categoryId: string | null
@@ -55,6 +56,7 @@ export type MenuItemMaxAggregateOutputType = {
   price: runtime.Decimal | null
   stockStatus: $Enums.StockStatus | null
   isPreparable: boolean | null
+  admitsTaper: boolean | null
   isActive: boolean | null
   imageUrl: string | null
   categoryId: string | null
@@ -69,6 +71,7 @@ export type MenuItemCountAggregateOutputType = {
   price: number
   stockStatus: number
   isPreparable: number
+  admitsTaper: number
   isActive: number
   imageUrl: number
   categoryId: number
@@ -93,6 +96,7 @@ export type MenuItemMinAggregateInputType = {
   price?: true
   stockStatus?: true
   isPreparable?: true
+  admitsTaper?: true
   isActive?: true
   imageUrl?: true
   categoryId?: true
@@ -107,6 +111,7 @@ export type MenuItemMaxAggregateInputType = {
   price?: true
   stockStatus?: true
   isPreparable?: true
+  admitsTaper?: true
   isActive?: true
   imageUrl?: true
   categoryId?: true
@@ -121,6 +126,7 @@ export type MenuItemCountAggregateInputType = {
   price?: true
   stockStatus?: true
   isPreparable?: true
+  admitsTaper?: true
   isActive?: true
   imageUrl?: true
   categoryId?: true
@@ -222,6 +228,7 @@ export type MenuItemGroupByOutputType = {
   price: runtime.Decimal
   stockStatus: $Enums.StockStatus
   isPreparable: boolean
+  admitsTaper: boolean
   isActive: boolean
   imageUrl: string | null
   categoryId: string
@@ -259,6 +266,7 @@ export type MenuItemWhereInput = {
   price?: Prisma.DecimalFilter<"MenuItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFilter<"MenuItem"> | $Enums.StockStatus
   isPreparable?: Prisma.BoolFilter<"MenuItem"> | boolean
+  admitsTaper?: Prisma.BoolFilter<"MenuItem"> | boolean
   isActive?: Prisma.BoolFilter<"MenuItem"> | boolean
   imageUrl?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   categoryId?: Prisma.StringFilter<"MenuItem"> | string
@@ -276,6 +284,7 @@ export type MenuItemOrderByWithRelationInput = {
   price?: Prisma.SortOrder
   stockStatus?: Prisma.SortOrder
   isPreparable?: Prisma.SortOrder
+  admitsTaper?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -296,6 +305,7 @@ export type MenuItemWhereUniqueInput = Prisma.AtLeast<{
   price?: Prisma.DecimalFilter<"MenuItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFilter<"MenuItem"> | $Enums.StockStatus
   isPreparable?: Prisma.BoolFilter<"MenuItem"> | boolean
+  admitsTaper?: Prisma.BoolFilter<"MenuItem"> | boolean
   isActive?: Prisma.BoolFilter<"MenuItem"> | boolean
   imageUrl?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   categoryId?: Prisma.StringFilter<"MenuItem"> | string
@@ -313,6 +323,7 @@ export type MenuItemOrderByWithAggregationInput = {
   price?: Prisma.SortOrder
   stockStatus?: Prisma.SortOrder
   isPreparable?: Prisma.SortOrder
+  admitsTaper?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -335,6 +346,7 @@ export type MenuItemScalarWhereWithAggregatesInput = {
   price?: Prisma.DecimalWithAggregatesFilter<"MenuItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusWithAggregatesFilter<"MenuItem"> | $Enums.StockStatus
   isPreparable?: Prisma.BoolWithAggregatesFilter<"MenuItem"> | boolean
+  admitsTaper?: Prisma.BoolWithAggregatesFilter<"MenuItem"> | boolean
   isActive?: Prisma.BoolWithAggregatesFilter<"MenuItem"> | boolean
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"MenuItem"> | string | null
   categoryId?: Prisma.StringWithAggregatesFilter<"MenuItem"> | string
@@ -349,6 +361,7 @@ export type MenuItemCreateInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: $Enums.StockStatus
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: string | null
   createdAt?: Date | string
@@ -365,6 +378,7 @@ export type MenuItemUncheckedCreateInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: $Enums.StockStatus
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: string | null
   categoryId: string
@@ -381,6 +395,7 @@ export type MenuItemUpdateInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFieldUpdateOperationsInput | $Enums.StockStatus
   isPreparable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  admitsTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -397,6 +412,7 @@ export type MenuItemUncheckedUpdateInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFieldUpdateOperationsInput | $Enums.StockStatus
   isPreparable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  admitsTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -413,6 +429,7 @@ export type MenuItemCreateManyInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: $Enums.StockStatus
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: string | null
   categoryId: string
@@ -427,6 +444,7 @@ export type MenuItemUpdateManyMutationInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFieldUpdateOperationsInput | $Enums.StockStatus
   isPreparable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  admitsTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -440,6 +458,7 @@ export type MenuItemUncheckedUpdateManyInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFieldUpdateOperationsInput | $Enums.StockStatus
   isPreparable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  admitsTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -464,6 +483,7 @@ export type MenuItemCountOrderByAggregateInput = {
   price?: Prisma.SortOrder
   stockStatus?: Prisma.SortOrder
   isPreparable?: Prisma.SortOrder
+  admitsTaper?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -482,6 +502,7 @@ export type MenuItemMaxOrderByAggregateInput = {
   price?: Prisma.SortOrder
   stockStatus?: Prisma.SortOrder
   isPreparable?: Prisma.SortOrder
+  admitsTaper?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -496,6 +517,7 @@ export type MenuItemMinOrderByAggregateInput = {
   price?: Prisma.SortOrder
   stockStatus?: Prisma.SortOrder
   isPreparable?: Prisma.SortOrder
+  admitsTaper?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -605,6 +627,7 @@ export type MenuItemCreateWithoutCategoryInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: $Enums.StockStatus
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: string | null
   createdAt?: Date | string
@@ -620,6 +643,7 @@ export type MenuItemUncheckedCreateWithoutCategoryInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: $Enums.StockStatus
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: string | null
   createdAt?: Date | string
@@ -664,6 +688,7 @@ export type MenuItemScalarWhereInput = {
   price?: Prisma.DecimalFilter<"MenuItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFilter<"MenuItem"> | $Enums.StockStatus
   isPreparable?: Prisma.BoolFilter<"MenuItem"> | boolean
+  admitsTaper?: Prisma.BoolFilter<"MenuItem"> | boolean
   isActive?: Prisma.BoolFilter<"MenuItem"> | boolean
   imageUrl?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   categoryId?: Prisma.StringFilter<"MenuItem"> | string
@@ -678,6 +703,7 @@ export type MenuItemCreateWithoutOrderItemsInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: $Enums.StockStatus
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: string | null
   createdAt?: Date | string
@@ -693,6 +719,7 @@ export type MenuItemUncheckedCreateWithoutOrderItemsInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: $Enums.StockStatus
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: string | null
   categoryId: string
@@ -724,6 +751,7 @@ export type MenuItemUpdateWithoutOrderItemsInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFieldUpdateOperationsInput | $Enums.StockStatus
   isPreparable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  admitsTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -739,6 +767,7 @@ export type MenuItemUncheckedUpdateWithoutOrderItemsInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFieldUpdateOperationsInput | $Enums.StockStatus
   isPreparable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  admitsTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -754,6 +783,7 @@ export type MenuItemCreateWithoutRecipeItemsInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: $Enums.StockStatus
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: string | null
   createdAt?: Date | string
@@ -769,6 +799,7 @@ export type MenuItemUncheckedCreateWithoutRecipeItemsInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: $Enums.StockStatus
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: string | null
   categoryId: string
@@ -800,6 +831,7 @@ export type MenuItemUpdateWithoutRecipeItemsInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFieldUpdateOperationsInput | $Enums.StockStatus
   isPreparable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  admitsTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -815,6 +847,7 @@ export type MenuItemUncheckedUpdateWithoutRecipeItemsInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFieldUpdateOperationsInput | $Enums.StockStatus
   isPreparable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  admitsTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -830,6 +863,7 @@ export type MenuItemCreateManyCategoryInput = {
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: $Enums.StockStatus
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: string | null
   createdAt?: Date | string
@@ -843,6 +877,7 @@ export type MenuItemUpdateWithoutCategoryInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFieldUpdateOperationsInput | $Enums.StockStatus
   isPreparable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  admitsTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -858,6 +893,7 @@ export type MenuItemUncheckedUpdateWithoutCategoryInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFieldUpdateOperationsInput | $Enums.StockStatus
   isPreparable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  admitsTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -873,6 +909,7 @@ export type MenuItemUncheckedUpdateManyWithoutCategoryInput = {
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   stockStatus?: Prisma.EnumStockStatusFieldUpdateOperationsInput | $Enums.StockStatus
   isPreparable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  admitsTaper?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -926,6 +963,7 @@ export type MenuItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   price?: boolean
   stockStatus?: boolean
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: boolean
   categoryId?: boolean
@@ -944,6 +982,7 @@ export type MenuItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   price?: boolean
   stockStatus?: boolean
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: boolean
   categoryId?: boolean
@@ -959,6 +998,7 @@ export type MenuItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   price?: boolean
   stockStatus?: boolean
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: boolean
   categoryId?: boolean
@@ -974,6 +1014,7 @@ export type MenuItemSelectScalar = {
   price?: boolean
   stockStatus?: boolean
   isPreparable?: boolean
+  admitsTaper?: boolean
   isActive?: boolean
   imageUrl?: boolean
   categoryId?: boolean
@@ -981,7 +1022,7 @@ export type MenuItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "stockStatus" | "isPreparable" | "isActive" | "imageUrl" | "categoryId" | "createdAt" | "updatedAt", ExtArgs["result"]["menuItem"]>
+export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "stockStatus" | "isPreparable" | "admitsTaper" | "isActive" | "imageUrl" | "categoryId" | "createdAt" | "updatedAt", ExtArgs["result"]["menuItem"]>
 export type MenuItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   orderItems?: boolean | Prisma.MenuItem$orderItemsArgs<ExtArgs>
@@ -1009,6 +1050,7 @@ export type $MenuItemPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     price: runtime.Decimal
     stockStatus: $Enums.StockStatus
     isPreparable: boolean
+    admitsTaper: boolean
     isActive: boolean
     imageUrl: string | null
     categoryId: string
@@ -1446,6 +1488,7 @@ export interface MenuItemFieldRefs {
   readonly price: Prisma.FieldRef<"MenuItem", 'Decimal'>
   readonly stockStatus: Prisma.FieldRef<"MenuItem", 'StockStatus'>
   readonly isPreparable: Prisma.FieldRef<"MenuItem", 'Boolean'>
+  readonly admitsTaper: Prisma.FieldRef<"MenuItem", 'Boolean'>
   readonly isActive: Prisma.FieldRef<"MenuItem", 'Boolean'>
   readonly imageUrl: Prisma.FieldRef<"MenuItem", 'String'>
   readonly categoryId: Prisma.FieldRef<"MenuItem", 'String'>

@@ -4,6 +4,8 @@ import { prisma } from './lib/prisma';
 import app from './app';
 import { initSocket } from './shared/services/socket.service';
 import { startKitchenJob } from './modules/HCoc-01_gestion-cocina/HCoc-01_gestion-cocina.controller';
+import { startTaypiPollingJob } from './modules/Had-01_cobro-mesas/Had-01_cobro-mesas.taypi.controller';
+import { startFlowPollingJob } from './modules/Had-01_cobro-mesas/Had-01_cobro-mesas.flow.controller';
 import { isAllowedOrigin } from './shared/config/cors';
 import { initEmailService } from './shared/services/email.service';
 
@@ -37,6 +39,8 @@ httpServer.listen(PORT, async () => {
   await prisma.$connect();
   initEmailService();
   startKitchenJob();
+  startTaypiPollingJob();
+  startFlowPollingJob();
   console.log(`[server] running on http://localhost:${PORT}`);
 });
 

@@ -82,10 +82,6 @@ body { font-family: 'Inter', sans-serif; }
 <span class="material-symbols-outlined text-[20px]">payments</span>
 <span class="font-label-lg text-label-lg">Cobro de Mesas</span>
 </a>
-<a href="Had-02_administracion-menu.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">restaurant_menu</span>
-<span class="font-label-lg text-label-lg">Administración del Menú</span>
-</a>
 <a href="Had-03_gestion-usuarios.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
 <span class="font-label-lg text-label-lg">Gestión de Usuarios</span>
@@ -101,13 +97,9 @@ body { font-family: 'Inter', sans-serif; }
 <span class="material-symbols-outlined text-[20px]">inventory_2</span>
 <span class="font-label-lg text-label-lg">Control de Almacén</span>
 </a>
-<a href="ver_cocina_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">skillet</span>
-<span class="font-label-lg text-label-lg">Gestión de Cocina</span>
-</a>
-<a href="ver_mapa_mesas_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">table_restaurant</span>
-<span class="font-label-lg text-label-lg">Mapa de Mesas</span>
+<a href="Had-02_administracion-menu.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">restaurant_menu</span>
+<span class="font-label-lg text-label-lg">Administración del Menú</span>
 </a>
 </div>
 <div class="space-y-0.5">
@@ -120,11 +112,22 @@ body { font-family: 'Inter', sans-serif; }
 <span class="material-symbols-outlined text-[20px]">query_stats</span>
 <span class="font-label-lg text-label-lg">Gráficas y Estadísticas</span>
 </a>
+<a href="ver_cocina_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">skillet</span>
+<span class="font-label-lg text-label-lg">Gestión de Cocina</span>
+</a>
+<a href="ver_mapa_mesas_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">table_restaurant</span>
+<span class="font-label-lg text-label-lg">Mapa de Mesas</span>
+</a>
 </div>
 </div>
 </nav>
 
 <main class="pt-touch-target ml-64 min-h-screen p-margin">
+<!-- Flow: pagos por QR con monto insuficiente, pendientes de devolución manual.
+     No se puede cerrar sin confirmar cada devolución (sin botón de cerrar). -->
+<div class="hidden max-w-container-max mx-auto mb-gutter space-y-2" id="refunds-pending-banner"></div>
 <section class="max-w-container-max mx-auto" id="table-selector">
 <div class="mb-gutter flex flex-col md:flex-row md:justify-between md:items-center gap-4">
 <div>
@@ -199,11 +202,41 @@ Liberar mesa forzosamente
 </div>
 </div>
 <div class="hidden bg-surface-container-high p-4 rounded-lg flex flex-col items-center gap-3 text-center" id="qr-payment-fields">
-<span class="hidden material-symbols-outlined text-6xl text-primary" id="qr-placeholder-icon">qr_code_2</span>
-<img class="hidden w-40 h-40 object-contain rounded-lg bg-white p-2 border border-outline-variant" id="qr-real-image" alt="QR de pago del negocio">
-<p class="font-label-lg text-label-lg">Escanea el QR del negocio y transfiere <span class="font-bold" id="qr-amount-display">S/ 0.00</span></p>
-<p class="text-label-md text-on-surface-variant">Confirma el pago manualmente al recibir la notificación de la transferencia.</p>
+<span class="material-symbols-outlined text-6xl text-primary" id="qr-placeholder-icon">qr_code_2</span>
+<p class="font-label-lg text-label-lg" id="qr-idle-text">Presiona <strong>Generar QR</strong> para crear un cobro de <span class="font-bold" id="qr-amount-display">S/ 0.00</span> con Flow.</p>
+
+<div class="hidden flex flex-col items-center gap-3" id="qr-loading-state">
+<span class="material-symbols-outlined text-4xl text-primary animate-spin">progress_activity</span>
+<p class="text-label-md text-on-surface-variant">Generando link de pago con Flow...</p>
+</div>
+
+<div class="hidden flex flex-col items-center gap-3" id="qr-active-state">
+<span class="material-symbols-outlined text-6xl text-primary">open_in_new</span>
+<p class="font-label-lg text-label-lg">Se abrió una ventana con el QR de Flow para <span class="font-bold" id="qr-active-amount">S/ 0.00</span></p>
+<p class="text-label-md text-on-surface-variant">Pide al cliente escanear el QR con Yape/Plin en esa ventana.</p>
+<button class="h-touch-target-min px-4 rounded-lg border border-outline text-on-surface-variant font-label-lg" id="qr-reopen-btn" type="button">Reabrir ventana de pago</button>
+<p class="text-label-md text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] animate-pulse">sensors</span>
+Esperando confirmación automática... <span id="qr-countdown" class="font-bold"></span>
+</p>
+<button class="text-label-md text-error underline" id="qr-cancel-btn" type="button">Cancelar y elegir otro monto</button>
+</div>
+
+<div class="hidden flex flex-col items-center gap-3" id="qr-error-state">
+<span class="material-symbols-outlined text-4xl text-error">error</span>
+<p class="text-label-md text-error" id="qr-error-message">No se pudo generar el link de pago con Flow.</p>
+<div class="flex gap-2">
+<button class="h-touch-target-min px-4 rounded-lg bg-primary text-on-primary font-label-lg" id="qr-retry-btn" type="button">Reintentar</button>
+<button class="h-touch-target-min px-4 rounded-lg border border-outline text-on-surface-variant font-label-lg" id="qr-manual-fallback-btn" type="button">Usar QR manual (contingencia)</button>
+</div>
+</div>
+
+<div class="hidden flex flex-col items-center gap-3" id="qr-manual-state">
+<img class="hidden w-40 h-40 object-contain rounded-lg bg-white p-2 border border-outline-variant" id="qr-manual-image" alt="QR de pago del negocio">
+<p class="font-label-lg text-label-lg">Escanea el QR del negocio y transfiere <span class="font-bold" id="qr-manual-amount">S/ 0.00</span></p>
+<p class="text-label-md text-on-surface-variant">Contingencia manual: confirma el cobro manualmente al recibir la notificación de la transferencia.</p>
 <p class="hidden text-label-md text-error" id="qr-missing-hint">No se ha configurado el QR del negocio. Ve a Administración de Menú &gt; QR de pago para subirlo.</p>
+</div>
 </div>
 </div>
 <div class="space-y-4">

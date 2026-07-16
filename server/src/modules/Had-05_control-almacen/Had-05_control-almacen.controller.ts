@@ -200,9 +200,11 @@ export async function getSupplyCategories(_req: Request, res: Response): Promise
   }
 }
 
+// El campo "Orden" ya no se pide en el formulario (Observaciones.txt): se
+// asigna automáticamente al final de la lista para preservar el orden de
+// creación sin exponer el detalle al usuario.
 const createSupplyCategorySchema = z.object({
   name: z.string().min(1).max(100),
-  sortOrder: z.number().int().min(0).default(0),
 });
 
 export async function createSupplyCategory(req: Request, res: Response): Promise<void> {
@@ -212,7 +214,10 @@ export async function createSupplyCategory(req: Request, res: Response): Promise
       res.status(400).json({ error: result.error.flatten() });
       return;
     }
-    const category = await db.supplyCategory.create({ data: result.data });
+    const categoryCount = await db.supplyCategory.count();
+    const category = await db.supplyCategory.create({
+      data: { ...result.data, sortOrder: categoryCount },
+    });
     res.status(201).json(category);
   } catch (err: any) {
     if (err?.code === 'P2002') {

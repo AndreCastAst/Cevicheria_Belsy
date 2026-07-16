@@ -77,6 +77,7 @@
       realTables.forEach(function (table) {
         var isFree = table.status === 'FREE';
         var isPaid = table.status === 'PAID';
+        var isReserved = table.status === 'RESERVED';
         var label = tableLabelText(table);
         var isCombined = (table.mergedSourceNumbers && table.mergedSourceNumbers.length > 0);
         var numClass = isCombined ? 'font-headline-lg text-headline-lg' : 'font-display-lg text-display-lg';
@@ -87,6 +88,13 @@
             '<span class="material-symbols-outlined absolute top-4 right-4 text-outline">table_restaurant</span>' +
             '<span class="' + numClass + ' text-on-surface mb-3">' + label + '</span>' +
             '<div class="bg-[#86efac] text-[#14532d] px-4 py-1.5 rounded-full font-label-md text-label-md uppercase tracking-wide">Libre</div>';
+        } else if (isReserved) {
+          card.className = 'w-full max-w-[220px] aspect-square bg-[#fef3c7] rounded-xl shadow-sm flex flex-col items-center justify-center p-4 relative ring-2 ring-[#f59e0b]';
+          card.innerHTML =
+            '<span class="material-symbols-outlined absolute top-4 right-4 text-[#b45309]" style="font-variation-settings:\'FILL\' 1">event_seat</span>' +
+            '<span class="' + numClass + ' text-[#78350f] mb-2">' + label + '</span>' +
+            '<span class="font-label-md text-label-md text-[#92400e] mb-2 text-center truncate max-w-full px-2">' + escHtml(table.reservedName || '') + '</span>' +
+            '<div class="bg-[#fde68a] text-[#78350f] px-4 py-1.5 rounded-full font-label-md text-label-md uppercase tracking-wide">Reservada</div>';
         } else if (isPaid) {
           card.className = 'w-full max-w-[220px] aspect-square bg-[#bbf7d0] rounded-xl shadow-sm flex flex-col items-center justify-center p-4 relative ring-2 ring-[#4ade80]';
           card.innerHTML =

@@ -80,6 +80,11 @@ export type DailyClosure = Prisma.DailyClosureModel
  */
 export type Payment = Prisma.PaymentModel
 /**
+ * Model WebhookLog
+ * 
+ */
+export type WebhookLog = Prisma.WebhookLogModel
+/**
  * Model SupplyCategory
  * 
  */

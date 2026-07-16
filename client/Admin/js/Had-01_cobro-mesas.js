@@ -14,6 +14,12 @@
     processing: false,
     lastPaymentResult: null,
     paymentQrUrl: null,
+    // Flow: QR (vía redirect a página hospedada) con confirmación automática por webhook
+    qrMode: 'idle', // 'idle' | 'loading' | 'active' | 'error' | 'manual'
+    flowPaymentId: null,
+    flowCheckoutUrl: null,
+    flowPollTimer: null,
+    flowCountdownTimer: null,
   };
 
   var tablesGrid = document.getElementById('tablesGrid');
@@ -42,8 +48,22 @@
   var methodLabelDisplay = document.getElementById('method-label-display');
   var qrAmountDisplay = document.getElementById('qr-amount-display');
   var qrPlaceholderIcon = document.getElementById('qr-placeholder-icon');
-  var qrRealImage = document.getElementById('qr-real-image');
+  var qrIdleText = document.getElementById('qr-idle-text');
+  var qrLoadingState = document.getElementById('qr-loading-state');
+  var qrActiveState = document.getElementById('qr-active-state');
+  var qrActiveAmount = document.getElementById('qr-active-amount');
+  var qrCountdown = document.getElementById('qr-countdown');
+  var qrReopenBtn = document.getElementById('qr-reopen-btn');
+  var qrCancelBtn = document.getElementById('qr-cancel-btn');
+  var qrErrorState = document.getElementById('qr-error-state');
+  var qrErrorMessage = document.getElementById('qr-error-message');
+  var qrRetryBtn = document.getElementById('qr-retry-btn');
+  var qrManualFallbackBtn = document.getElementById('qr-manual-fallback-btn');
+  var qrManualState = document.getElementById('qr-manual-state');
+  var qrManualImage = document.getElementById('qr-manual-image');
+  var qrManualAmount = document.getElementById('qr-manual-amount');
   var qrMissingHint = document.getElementById('qr-missing-hint');
+  var refundsPendingBanner = document.getElementById('refunds-pending-banner');
   var confirmBtn = document.getElementById('confirm-payment-btn');
   var confirmLabel = document.getElementById('confirm-payment-label');
   var amountHint = document.getElementById('amount-hint');
@@ -207,18 +227,61 @@
     cashPaymentFields.classList.toggle('hidden', method !== 'CASH');
     qrPaymentFields.classList.toggle('hidden', method !== 'QR');
 
+    stopFlowPolling();
+
     if (method === 'QR') {
       methodLabelDisplay.textContent = 'QR (Yape/Plin)';
       // Pago QR: monto exacto por transferencia, sin vuelto (criterio 3 y 4 de Had-10)
       var qrAmount = getSelectedAmount();
       cashReceived.value = qrAmount > 0 ? qrAmount.toFixed(2) : '';
       qrAmountDisplay.textContent = formatMoney(qrAmount);
-      renderQrImage();
+      setQrMode('idle');
     } else {
       methodLabelDisplay.textContent = 'Efectivo';
       cashReceived.value = '';
+      setQrMode('idle');
     }
     updateChangeDisplay();
+  }
+
+  // ── Flow: QR vía redirect a página hospedada + confirmación automática ─────
+  function stopFlowPolling() {
+    if (state.flowPollTimer) { clearInterval(state.flowPollTimer); state.flowPollTimer = null; }
+    if (state.flowCountdownTimer) { clearInterval(state.flowCountdownTimer); state.flowCountdownTimer = null; }
+  }
+
+  function setQrMode(mode) {
+    state.qrMode = mode;
+    if (mode !== 'active') stopFlowPolling();
+    qrPlaceholderIcon.classList.toggle('hidden', mode !== 'idle');
+    qrIdleText.classList.toggle('hidden', mode !== 'idle');
+    qrLoadingState.classList.toggle('hidden', mode !== 'loading');
+    qrActiveState.classList.toggle('hidden', mode !== 'active');
+    qrErrorState.classList.toggle('hidden', mode !== 'error');
+    qrManualState.classList.toggle('hidden', mode !== 'manual');
+    confirmBtn.classList.toggle('hidden', mode === 'active');
+    if (mode === 'manual') renderManualQrImage();
+    updateConfirmLabel();
+  }
+
+  function renderManualQrImage() {
+    if (state.paymentQrUrl) {
+      qrManualImage.src = CB.assetUrl(state.paymentQrUrl);
+      qrManualImage.classList.remove('hidden');
+      qrMissingHint.classList.add('hidden');
+    } else {
+      qrManualImage.classList.add('hidden');
+      qrMissingHint.classList.remove('hidden');
+    }
+  }
+
+  function updateConfirmLabel() {
+    var amount = getSelectedAmount();
+    if (state.paymentMethod === 'QR' && state.qrMode !== 'manual') {
+      confirmLabel.textContent = 'Generar QR de ' + formatMoney(amount || 0);
+    } else {
+      confirmLabel.textContent = 'Cobrar ' + formatMoney(amount || 0);
+    }
   }
 
   function updateAmountField() {
@@ -231,11 +294,12 @@
         ? 'Seleccione los ítems a cobrar en la cuenta. El monto se calcula automáticamente.'
         : 'Se cobrarán todos los ítems pendientes de la cuenta.';
     }
-    confirmLabel.textContent = 'Cobrar ' + formatMoney(amount || 0);
     if (state.paymentMethod === 'QR') {
       cashReceived.value = amount > 0 ? amount.toFixed(2) : '';
       qrAmountDisplay.textContent = formatMoney(amount);
+      qrManualAmount.textContent = formatMoney(amount);
     }
+    updateConfirmLabel();
     updateChangeDisplay();
     updateDocumentVisibility();
   }
@@ -255,7 +319,7 @@
         changeBox.classList.remove('bg-secondary-container/20', 'border-secondary/20');
       }
     }
-    confirmLabel.textContent = 'Cobrar ' + formatMoney(amount || 0);
+    updateConfirmLabel();
     updateDocumentVisibility();
   }
 
@@ -291,6 +355,7 @@
       if (table.status === 'MERGED') return;
 
       var isPaid = table.status === 'PAID';
+      var isReserved = table.status === 'RESERVED';
       var selectable = !isPaid && table.hasActiveOrders && table.remainingBalance > 0;
       var label = tableLabelText(table);
 
@@ -301,6 +366,13 @@
           '<span class="material-symbols-outlined absolute top-2 right-2 text-[#16a34a] text-[20px]">lock_open</span>' +
           '<span class="font-headline-md text-headline-md text-[#14532d]">Mesa ' + label + '</span>' +
           '<span class="font-label-md text-label-md text-[#15803d] text-center px-3 leading-tight">Cobrada · presiona para liberar</span>';
+      } else if (isReserved) {
+        // Mesa reservada: no interactúa con el cobro hasta que el mesero la libere.
+        btnClass = 'bg-[#fef3c7] border-2 border-[#f59e0b] opacity-90 cursor-not-allowed';
+        content =
+          '<span class="material-symbols-outlined absolute top-2 right-2 text-[#b45309] text-[20px]" style="font-variation-settings:\'FILL\' 1">event_seat</span>' +
+          '<span class="font-headline-md text-headline-md text-[#78350f]">Mesa ' + label + '</span>' +
+          '<span class="font-label-md text-label-md text-[#92400e] text-center px-3 leading-tight truncate max-w-full">Reservada' + (table.reservedName ? ': ' + escHtml(table.reservedName) : '') + '</span>';
       } else if (selectable) {
         btnClass = 'bg-tertiary-fixed hover:bg-tertiary-container transition-all cursor-pointer shadow-sm';
         content =
@@ -449,20 +521,6 @@
     updateAmountField();
   }
 
-  // Had-10 / Detalles.txt #1: QR real del negocio (subido desde Administración de Menú)
-  function renderQrImage() {
-    if (state.paymentQrUrl) {
-      qrRealImage.src = CB.assetUrl(state.paymentQrUrl);
-      qrRealImage.classList.remove('hidden');
-      qrPlaceholderIcon.classList.add('hidden');
-      qrMissingHint.classList.add('hidden');
-    } else {
-      qrRealImage.classList.add('hidden');
-      qrPlaceholderIcon.classList.remove('hidden');
-      qrMissingHint.classList.remove('hidden');
-    }
-  }
-
   async function loadPaymentQr() {
     try {
       var settings = await apiReq('GET', '/menu/admin/settings/qr');
@@ -507,6 +565,8 @@
   }
 
   function goBack() {
+    stopFlowPolling();
+    state.flowPaymentId = null;
     checkoutDetail.classList.add('hidden');
     tableSelector.classList.remove('hidden');
     state.bill = null;
@@ -515,6 +575,181 @@
     state.selectedItemIds = {};
     loadSummary();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Flow: generación del link de pago (QR) + espera de confirmación automática ─
+  function qrEndpointPath() {
+    return state.context.type === 'takeaway'
+      ? '/payments/flow/qr/takeaway/' + state.context.takeawayOrderId
+      : '/payments/flow/qr/tables/' + state.context.tableId;
+  }
+
+  function validateQrPayment() {
+    if (!state.bill) return 'No hay cuenta cargada';
+    var selectedIds = getSelectedItemIds();
+    var amount = getSelectedAmount();
+    if (selectedIds.length === 0) {
+      return state.isPartial
+        ? 'Seleccione al menos un ítem para el pago parcial'
+        : 'No hay ítems pendientes por cobrar';
+    }
+    if (!amount || amount <= 0) return 'Seleccione ítems con monto válido a pagar';
+
+    var doc = (customerDocument.value || '').trim();
+    if (state.documentType === 'BOLETA') {
+      if (!/^\d{8}$/.test(doc)) return 'Ingrese un DNI válido de 8 dígitos para la boleta';
+    } else {
+      if (!/^\d{11}$/.test(doc)) return 'Ingrese un RUC válido de 11 dígitos para la factura';
+      if (!(customerName.value || '').trim()) return 'Ingrese la razón social para la factura';
+    }
+    return null;
+  }
+
+  function startFlowCountdown(expiresAt) {
+    function tick() {
+      var remainingMs = new Date(expiresAt).getTime() - Date.now();
+      if (remainingMs <= 0) {
+        qrErrorMessage.textContent = 'El link de pago expiró sin recibir el pago.';
+        setQrMode('error');
+        return;
+      }
+      var totalSeconds = Math.floor(remainingMs / 1000);
+      var minutes = Math.floor(totalSeconds / 60);
+      var seconds = totalSeconds % 60;
+      qrCountdown.textContent = minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+    }
+    tick();
+    state.flowCountdownTimer = setInterval(tick, 1000);
+  }
+
+  async function pollFlowStatus() {
+    if (!state.flowPaymentId) return;
+    try {
+      var result = await apiReq('GET', '/payments/flow/status/' + state.flowPaymentId);
+      if (!result) return; // 401 ya redirigió
+      if (result.status === 'APPROVED') {
+        stopFlowPolling();
+        state.flowPaymentId = null;
+        showSuccessModal(result);
+      } else if (result.status === 'REFUND_PENDING') {
+        // Pagó de menos: el pago no se registra. Queda como notificación
+        // persistente y global (renderPendingRefunds) hasta que se confirme
+        // la devolución; acá solo se libera esta pantalla de checkout.
+        state.flowPaymentId = null;
+        qrErrorMessage.textContent = 'El cliente pagó menos de lo acordado. El cobro no se registró — revisa el aviso de devolución pendiente.';
+        setQrMode('error');
+        loadPendingRefunds();
+      } else if (result.status === 'REJECTED' || result.status === 'CANCELLED') {
+        state.flowPaymentId = null;
+        qrErrorMessage.textContent = result.status === 'CANCELLED'
+          ? 'El link de pago fue cancelado o expiró sin recibir el pago.'
+          : 'El pago fue rechazado por Flow.';
+        setQrMode('error');
+      }
+      // PENDING: sigue esperando, no hace nada
+    } catch (err) {
+      console.error('[flow-poll]', err); // error de red puntual: se reintenta en el próximo tick
+    }
+  }
+
+  async function startFlowCheckout() {
+    if (state.processing) return;
+    var validationError = validateQrPayment();
+    if (validationError) {
+      showToast(validationError, true);
+      return;
+    }
+
+    var payload = {
+      orderItemIds: getSelectedItemIds(),
+      documentType: state.documentType,
+      customerDocument: (customerDocument.value || '').trim(),
+      customerName: (customerName.value || '').trim() || undefined,
+      isPartial: state.isPartial && !isFinalPayment(),
+    };
+
+    state.processing = true;
+    setQrMode('loading');
+    try {
+      var result = await apiReq('POST', qrEndpointPath(), payload);
+      if (!result) return; // 401 ya redirigió
+      state.flowPaymentId = result.paymentId;
+      state.flowCheckoutUrl = result.checkoutUrl;
+      qrActiveAmount.textContent = formatMoney(getSelectedAmount());
+      setQrMode('active');
+      window.open(result.checkoutUrl, '_blank');
+      startFlowCountdown(result.expiresAt);
+      state.flowPollTimer = setInterval(pollFlowStatus, 3000);
+    } catch (err) {
+      qrErrorMessage.textContent = err.message || 'No se pudo generar el link de pago con Flow.';
+      setQrMode('error');
+    } finally {
+      state.processing = false;
+    }
+  }
+
+  function reopenFlowCheckout() {
+    if (state.flowCheckoutUrl) window.open(state.flowCheckoutUrl, '_blank');
+  }
+
+  function cancelFlowCheckout() {
+    state.flowPaymentId = null;
+    setQrMode('idle');
+  }
+
+  // ── Flow: pagos con monto insuficiente pendientes de devolución manual ─────
+  // Banner persistente y global: se muestra en cualquier vista de esta pantalla
+  // y NO desaparece hasta que el cajero confirme cada devolución (sin botón de
+  // cerrar), sin importar si el cobro que la originó ya no está abierto.
+  async function loadPendingRefunds() {
+    try {
+      var list = await apiReq('GET', '/payments/flow/refunds-pending');
+      renderPendingRefunds(list || []);
+    } catch (_err) {
+      // no interrumpir el resto de la pantalla por un error puntual acá
+    }
+  }
+
+  function renderPendingRefunds(list) {
+    if (!list.length) {
+      refundsPendingBanner.innerHTML = '';
+      refundsPendingBanner.classList.add('hidden');
+      return;
+    }
+    refundsPendingBanner.classList.remove('hidden');
+    refundsPendingBanner.innerHTML = list.map(function (r) {
+      var shortfall = r.amountOwed - r.amountReceived;
+      return (
+        '<div class="bg-error-container border-2 border-error rounded-xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">' +
+        '<div class="flex items-start gap-3">' +
+        '<span class="material-symbols-outlined text-error text-3xl">report</span>' +
+        '<div>' +
+        '<p class="font-label-lg font-bold text-on-error-container">Pago incompleto por Flow — ' + escHtml(r.label) + '</p>' +
+        '<p class="text-label-md text-on-error-container">Se recibió ' + formatMoney(r.amountReceived) + ' de ' + formatMoney(r.amountOwed) + ' acordados (faltan ' + formatMoney(shortfall) + '). ' +
+        'Devuelve los ' + formatMoney(r.amountReceived) + ' recibidos al cliente y confirma abajo.</p>' +
+        '</div></div>' +
+        '<button class="h-touch-target-min px-4 rounded-lg bg-error text-on-error font-label-lg whitespace-nowrap" data-confirm-refund-id="' + escHtml(r.id) + '" type="button">Ya devolví el dinero</button>' +
+        '</div>'
+      );
+    }).join('');
+
+    refundsPendingBanner.querySelectorAll('[data-confirm-refund-id]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        confirmPendingRefund(btn.getAttribute('data-confirm-refund-id'), btn);
+      });
+    });
+  }
+
+  async function confirmPendingRefund(paymentId, btn) {
+    btn.disabled = true;
+    try {
+      await apiReq('PATCH', '/payments/flow/refunds/' + paymentId + '/confirm');
+      showToast('Devolución confirmada', false);
+      await loadPendingRefunds();
+    } catch (err) {
+      showToast(err.message || 'No se pudo confirmar la devolución', true);
+      btn.disabled = false;
+    }
   }
 
   function validatePayment() {
@@ -603,6 +838,14 @@
 
   async function confirmPayment() {
     if (state.processing) return;
+
+    // Flow: QR automático — no confirma síncronamente, genera el link de pago
+    // y espera la confirmación vía webhook/polling (ver startFlowCheckout).
+    if (state.paymentMethod === 'QR' && state.qrMode !== 'manual') {
+      await startFlowCheckout();
+      return;
+    }
+
     var validationError = validatePayment();
     if (validationError) {
       showToast(validationError, true);
@@ -736,6 +979,12 @@
   confirmBtn.addEventListener('click', confirmPayment);
   document.getElementById('success-close-btn').addEventListener('click', hideSuccessModal);
 
+  // Flow: QR vía redirect
+  qrCancelBtn.addEventListener('click', cancelFlowCheckout);
+  qrRetryBtn.addEventListener('click', startFlowCheckout);
+  qrReopenBtn.addEventListener('click', reopenFlowCheckout);
+  qrManualFallbackBtn.addEventListener('click', function () { setQrMode('manual'); });
+
   // Had-09: cancelación de cobro por incidencia
   forceReleaseTableBtn.addEventListener('click', openForceReleaseModal);
   forceReleaseCancelBtn.addEventListener('click', hideForceReleaseModal);
@@ -746,6 +995,17 @@
   if (CB.socket) {
     CB.socket.on('tables:updated', function () {
       if (!state.context) loadSummary();
+    });
+    // Flow: push instantáneo sobre el polling (no es la fuente de verdad, solo acelera)
+    CB.socket.on('payment:flow_status', function (data) {
+      if (state.flowPaymentId && data.paymentId === state.flowPaymentId) {
+        pollFlowStatus();
+      }
+      // El aviso de devolución pendiente es global: se actualiza sin importar
+      // si el cobro que lo originó sigue abierto en esta pantalla.
+      if (data.status === 'REFUND_PENDING' || data.status === 'CANCELLED') {
+        loadPendingRefunds();
+      }
     });
     // Had-09: si otra sesión libera la mesa/ítem que se está cobrando aquí, refrescar
     CB.socket.on('incident:table_released', function (data) {
@@ -771,4 +1031,5 @@
     showToast(err.message || 'Error al cargar mesas', true);
   });
   loadPaymentQr();
+  loadPendingRefunds();
 })();

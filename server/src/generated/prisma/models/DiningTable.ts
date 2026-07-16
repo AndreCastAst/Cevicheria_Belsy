@@ -43,6 +43,7 @@ export type DiningTableMinAggregateOutputType = {
   number: number | null
   status: string | null
   mergedIntoId: number | null
+  reservedName: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,6 +53,7 @@ export type DiningTableMaxAggregateOutputType = {
   number: number | null
   status: string | null
   mergedIntoId: number | null
+  reservedName: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -61,6 +63,7 @@ export type DiningTableCountAggregateOutputType = {
   number: number
   status: number
   mergedIntoId: number
+  reservedName: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -84,6 +87,7 @@ export type DiningTableMinAggregateInputType = {
   number?: true
   status?: true
   mergedIntoId?: true
+  reservedName?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -93,6 +97,7 @@ export type DiningTableMaxAggregateInputType = {
   number?: true
   status?: true
   mergedIntoId?: true
+  reservedName?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -102,6 +107,7 @@ export type DiningTableCountAggregateInputType = {
   number?: true
   status?: true
   mergedIntoId?: true
+  reservedName?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -198,6 +204,7 @@ export type DiningTableGroupByOutputType = {
   number: number
   status: string
   mergedIntoId: number | null
+  reservedName: string | null
   createdAt: Date
   updatedAt: Date
   _count: DiningTableCountAggregateOutputType | null
@@ -230,6 +237,7 @@ export type DiningTableWhereInput = {
   number?: Prisma.IntFilter<"DiningTable"> | number
   status?: Prisma.StringFilter<"DiningTable"> | string
   mergedIntoId?: Prisma.IntNullableFilter<"DiningTable"> | number | null
+  reservedName?: Prisma.StringNullableFilter<"DiningTable"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DiningTable"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DiningTable"> | Date | string
   mergedInto?: Prisma.XOR<Prisma.DiningTableNullableScalarRelationFilter, Prisma.DiningTableWhereInput> | null
@@ -244,6 +252,7 @@ export type DiningTableOrderByWithRelationInput = {
   number?: Prisma.SortOrder
   status?: Prisma.SortOrder
   mergedIntoId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reservedName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   mergedInto?: Prisma.DiningTableOrderByWithRelationInput
@@ -261,6 +270,7 @@ export type DiningTableWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.DiningTableWhereInput | Prisma.DiningTableWhereInput[]
   status?: Prisma.StringFilter<"DiningTable"> | string
   mergedIntoId?: Prisma.IntNullableFilter<"DiningTable"> | number | null
+  reservedName?: Prisma.StringNullableFilter<"DiningTable"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DiningTable"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DiningTable"> | Date | string
   mergedInto?: Prisma.XOR<Prisma.DiningTableNullableScalarRelationFilter, Prisma.DiningTableWhereInput> | null
@@ -275,6 +285,7 @@ export type DiningTableOrderByWithAggregationInput = {
   number?: Prisma.SortOrder
   status?: Prisma.SortOrder
   mergedIntoId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reservedName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.DiningTableCountOrderByAggregateInput
@@ -292,6 +303,7 @@ export type DiningTableScalarWhereWithAggregatesInput = {
   number?: Prisma.IntWithAggregatesFilter<"DiningTable"> | number
   status?: Prisma.StringWithAggregatesFilter<"DiningTable"> | string
   mergedIntoId?: Prisma.IntNullableWithAggregatesFilter<"DiningTable"> | number | null
+  reservedName?: Prisma.StringNullableWithAggregatesFilter<"DiningTable"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DiningTable"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"DiningTable"> | Date | string
 }
@@ -299,6 +311,7 @@ export type DiningTableScalarWhereWithAggregatesInput = {
 export type DiningTableCreateInput = {
   number: number
   status?: string
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   mergedInto?: Prisma.DiningTableCreateNestedOneWithoutMergedSourcesInput
@@ -313,6 +326,7 @@ export type DiningTableUncheckedCreateInput = {
   number: number
   status?: string
   mergedIntoId?: number | null
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   mergedSources?: Prisma.DiningTableUncheckedCreateNestedManyWithoutMergedIntoInput
@@ -324,6 +338,7 @@ export type DiningTableUncheckedCreateInput = {
 export type DiningTableUpdateInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mergedInto?: Prisma.DiningTableUpdateOneWithoutMergedSourcesNestedInput
@@ -338,6 +353,7 @@ export type DiningTableUncheckedUpdateInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   mergedIntoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mergedSources?: Prisma.DiningTableUncheckedUpdateManyWithoutMergedIntoNestedInput
@@ -351,6 +367,7 @@ export type DiningTableCreateManyInput = {
   number: number
   status?: string
   mergedIntoId?: number | null
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -358,6 +375,7 @@ export type DiningTableCreateManyInput = {
 export type DiningTableUpdateManyMutationInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -367,6 +385,7 @@ export type DiningTableUncheckedUpdateManyInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   mergedIntoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -391,6 +410,7 @@ export type DiningTableCountOrderByAggregateInput = {
   number?: Prisma.SortOrder
   status?: Prisma.SortOrder
   mergedIntoId?: Prisma.SortOrder
+  reservedName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -406,6 +426,7 @@ export type DiningTableMaxOrderByAggregateInput = {
   number?: Prisma.SortOrder
   status?: Prisma.SortOrder
   mergedIntoId?: Prisma.SortOrder
+  reservedName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -415,6 +436,7 @@ export type DiningTableMinOrderByAggregateInput = {
   number?: Prisma.SortOrder
   status?: Prisma.SortOrder
   mergedIntoId?: Prisma.SortOrder
+  reservedName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -542,6 +564,7 @@ export type DiningTableUpdateOneWithoutIncidentsNestedInput = {
 export type DiningTableCreateWithoutMergedSourcesInput = {
   number: number
   status?: string
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   mergedInto?: Prisma.DiningTableCreateNestedOneWithoutMergedSourcesInput
@@ -555,6 +578,7 @@ export type DiningTableUncheckedCreateWithoutMergedSourcesInput = {
   number: number
   status?: string
   mergedIntoId?: number | null
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTableInput
@@ -570,6 +594,7 @@ export type DiningTableCreateOrConnectWithoutMergedSourcesInput = {
 export type DiningTableCreateWithoutMergedIntoInput = {
   number: number
   status?: string
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   mergedSources?: Prisma.DiningTableCreateNestedManyWithoutMergedIntoInput
@@ -582,6 +607,7 @@ export type DiningTableUncheckedCreateWithoutMergedIntoInput = {
   id?: number
   number: number
   status?: string
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   mergedSources?: Prisma.DiningTableUncheckedCreateNestedManyWithoutMergedIntoInput
@@ -614,6 +640,7 @@ export type DiningTableUpdateToOneWithWhereWithoutMergedSourcesInput = {
 export type DiningTableUpdateWithoutMergedSourcesInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mergedInto?: Prisma.DiningTableUpdateOneWithoutMergedSourcesNestedInput
@@ -627,6 +654,7 @@ export type DiningTableUncheckedUpdateWithoutMergedSourcesInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   mergedIntoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutTableNestedInput
@@ -658,6 +686,7 @@ export type DiningTableScalarWhereInput = {
   number?: Prisma.IntFilter<"DiningTable"> | number
   status?: Prisma.StringFilter<"DiningTable"> | string
   mergedIntoId?: Prisma.IntNullableFilter<"DiningTable"> | number | null
+  reservedName?: Prisma.StringNullableFilter<"DiningTable"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DiningTable"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DiningTable"> | Date | string
 }
@@ -665,6 +694,7 @@ export type DiningTableScalarWhereInput = {
 export type DiningTableCreateWithoutOrdersInput = {
   number: number
   status?: string
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   mergedInto?: Prisma.DiningTableCreateNestedOneWithoutMergedSourcesInput
@@ -678,6 +708,7 @@ export type DiningTableUncheckedCreateWithoutOrdersInput = {
   number: number
   status?: string
   mergedIntoId?: number | null
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   mergedSources?: Prisma.DiningTableUncheckedCreateNestedManyWithoutMergedIntoInput
@@ -704,6 +735,7 @@ export type DiningTableUpdateToOneWithWhereWithoutOrdersInput = {
 export type DiningTableUpdateWithoutOrdersInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mergedInto?: Prisma.DiningTableUpdateOneWithoutMergedSourcesNestedInput
@@ -717,6 +749,7 @@ export type DiningTableUncheckedUpdateWithoutOrdersInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   mergedIntoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mergedSources?: Prisma.DiningTableUncheckedUpdateManyWithoutMergedIntoNestedInput
@@ -727,6 +760,7 @@ export type DiningTableUncheckedUpdateWithoutOrdersInput = {
 export type DiningTableCreateWithoutPaymentsInput = {
   number: number
   status?: string
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   mergedInto?: Prisma.DiningTableCreateNestedOneWithoutMergedSourcesInput
@@ -740,6 +774,7 @@ export type DiningTableUncheckedCreateWithoutPaymentsInput = {
   number: number
   status?: string
   mergedIntoId?: number | null
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   mergedSources?: Prisma.DiningTableUncheckedCreateNestedManyWithoutMergedIntoInput
@@ -766,6 +801,7 @@ export type DiningTableUpdateToOneWithWhereWithoutPaymentsInput = {
 export type DiningTableUpdateWithoutPaymentsInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mergedInto?: Prisma.DiningTableUpdateOneWithoutMergedSourcesNestedInput
@@ -779,6 +815,7 @@ export type DiningTableUncheckedUpdateWithoutPaymentsInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   mergedIntoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mergedSources?: Prisma.DiningTableUncheckedUpdateManyWithoutMergedIntoNestedInput
@@ -789,6 +826,7 @@ export type DiningTableUncheckedUpdateWithoutPaymentsInput = {
 export type DiningTableCreateWithoutIncidentsInput = {
   number: number
   status?: string
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   mergedInto?: Prisma.DiningTableCreateNestedOneWithoutMergedSourcesInput
@@ -802,6 +840,7 @@ export type DiningTableUncheckedCreateWithoutIncidentsInput = {
   number: number
   status?: string
   mergedIntoId?: number | null
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   mergedSources?: Prisma.DiningTableUncheckedCreateNestedManyWithoutMergedIntoInput
@@ -828,6 +867,7 @@ export type DiningTableUpdateToOneWithWhereWithoutIncidentsInput = {
 export type DiningTableUpdateWithoutIncidentsInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mergedInto?: Prisma.DiningTableUpdateOneWithoutMergedSourcesNestedInput
@@ -841,6 +881,7 @@ export type DiningTableUncheckedUpdateWithoutIncidentsInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   mergedIntoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mergedSources?: Prisma.DiningTableUncheckedUpdateManyWithoutMergedIntoNestedInput
@@ -852,6 +893,7 @@ export type DiningTableCreateManyMergedIntoInput = {
   id?: number
   number: number
   status?: string
+  reservedName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -859,6 +901,7 @@ export type DiningTableCreateManyMergedIntoInput = {
 export type DiningTableUpdateWithoutMergedIntoInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mergedSources?: Prisma.DiningTableUpdateManyWithoutMergedIntoNestedInput
@@ -871,6 +914,7 @@ export type DiningTableUncheckedUpdateWithoutMergedIntoInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mergedSources?: Prisma.DiningTableUncheckedUpdateManyWithoutMergedIntoNestedInput
@@ -883,6 +927,7 @@ export type DiningTableUncheckedUpdateManyWithoutMergedIntoInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   number?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  reservedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -950,6 +995,7 @@ export type DiningTableSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   number?: boolean
   status?: boolean
   mergedIntoId?: boolean
+  reservedName?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   mergedInto?: boolean | Prisma.DiningTable$mergedIntoArgs<ExtArgs>
@@ -965,6 +1011,7 @@ export type DiningTableSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   number?: boolean
   status?: boolean
   mergedIntoId?: boolean
+  reservedName?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   mergedInto?: boolean | Prisma.DiningTable$mergedIntoArgs<ExtArgs>
@@ -975,6 +1022,7 @@ export type DiningTableSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   number?: boolean
   status?: boolean
   mergedIntoId?: boolean
+  reservedName?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   mergedInto?: boolean | Prisma.DiningTable$mergedIntoArgs<ExtArgs>
@@ -985,11 +1033,12 @@ export type DiningTableSelectScalar = {
   number?: boolean
   status?: boolean
   mergedIntoId?: boolean
+  reservedName?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DiningTableOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "number" | "status" | "mergedIntoId" | "createdAt" | "updatedAt", ExtArgs["result"]["diningTable"]>
+export type DiningTableOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "number" | "status" | "mergedIntoId" | "reservedName" | "createdAt" | "updatedAt", ExtArgs["result"]["diningTable"]>
 export type DiningTableInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   mergedInto?: boolean | Prisma.DiningTable$mergedIntoArgs<ExtArgs>
   mergedSources?: boolean | Prisma.DiningTable$mergedSourcesArgs<ExtArgs>
@@ -1019,6 +1068,7 @@ export type $DiningTablePayload<ExtArgs extends runtime.Types.Extensions.Interna
     number: number
     status: string
     mergedIntoId: number | null
+    reservedName: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["diningTable"]>
@@ -1453,6 +1503,7 @@ export interface DiningTableFieldRefs {
   readonly number: Prisma.FieldRef<"DiningTable", 'Int'>
   readonly status: Prisma.FieldRef<"DiningTable", 'String'>
   readonly mergedIntoId: Prisma.FieldRef<"DiningTable", 'Int'>
+  readonly reservedName: Prisma.FieldRef<"DiningTable", 'String'>
   readonly createdAt: Prisma.FieldRef<"DiningTable", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"DiningTable", 'DateTime'>
 }

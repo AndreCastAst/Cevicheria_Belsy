@@ -157,10 +157,6 @@
 <span class="material-symbols-outlined text-[20px]">payments</span>
 <span class="font-label-lg text-label-lg">Cobro de Mesas</span>
 </a>
-<a href="Had-02_administracion-menu.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors bg-secondary-container text-on-secondary-container">
-<span class="material-symbols-outlined text-[20px]">restaurant_menu</span>
-<span class="font-label-lg text-label-lg">Administración del Menú</span>
-</a>
 <a href="Had-03_gestion-usuarios.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
 <span class="font-label-lg text-label-lg">Gestión de Usuarios</span>
@@ -176,13 +172,9 @@
 <span class="material-symbols-outlined text-[20px]">inventory_2</span>
 <span class="font-label-lg text-label-lg">Control de Almacén</span>
 </a>
-<a href="ver_cocina_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">skillet</span>
-<span class="font-label-lg text-label-lg">Gestión de Cocina</span>
-</a>
-<a href="ver_mapa_mesas_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
-<span class="material-symbols-outlined text-[20px]">table_restaurant</span>
-<span class="font-label-lg text-label-lg">Mapa de Mesas</span>
+<a href="Had-02_administracion-menu.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors bg-secondary-container text-on-secondary-container">
+<span class="material-symbols-outlined text-[20px]">restaurant_menu</span>
+<span class="font-label-lg text-label-lg">Administración del Menú</span>
 </a>
 </div>
 <div class="space-y-0.5">
@@ -194,6 +186,14 @@
 <a href="Had-08_graficas-estadisticas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
 <span class="material-symbols-outlined text-[20px]">query_stats</span>
 <span class="font-label-lg text-label-lg">Gráficas y Estadísticas</span>
+</a>
+<a href="ver_cocina_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">skillet</span>
+<span class="font-label-lg text-label-lg">Gestión de Cocina</span>
+</a>
+<a href="ver_mapa_mesas_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">table_restaurant</span>
+<span class="font-label-lg text-label-lg">Mapa de Mesas</span>
 </a>
 </div>
 </div>
@@ -302,6 +302,22 @@
 <div>
 <label class="block font-label-lg text-label-lg mb-2">Descripción</label>
 <textarea class="w-full border border-outline rounded-lg p-4 focus:ring-2 focus:ring-primary outline-none resize-none" id="itemDescription" rows="3"></textarea>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+<label class="flex items-start gap-3 p-3 border border-outline-variant rounded-lg cursor-pointer hover:bg-surface-container-low">
+<input checked class="w-5 h-5 mt-0.5 rounded border-outline text-primary focus:ring-primary" id="itemPasaPorCocina" type="checkbox">
+<span>
+<span class="block font-label-lg text-label-lg">Pasa por cocina</span>
+<span class="block text-label-md text-on-surface-variant">Si se desmarca, el pedido pasa directo a "Listos para entregar" y el cocinero nunca lo ve.</span>
+</span>
+</label>
+<label class="flex items-start gap-3 p-3 border border-outline-variant rounded-lg cursor-pointer hover:bg-surface-container-low">
+<input checked class="w-5 h-5 mt-0.5 rounded border-outline text-primary focus:ring-primary" id="itemAdmiteTaper" type="checkbox">
+<span>
+<span class="block font-label-lg text-label-lg">Admite taper</span>
+<span class="block text-label-md text-on-surface-variant">Si se desmarca, no se podrá marcar "incluir taper" al pedir este ítem para llevar.</span>
+</span>
+</label>
 </div>
 <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
 <button class="modal-close px-6 h-touch-target font-label-lg rounded-lg hover:bg-surface-container-high" type="button">Cancelar</button>

@@ -1,0 +1,34 @@
+
+Cambios visuales y de experiencia de usuario: 
+- Mover las opciones de Gestión de Cocina y Mapa de Mesas al apartado de Reportes en el módulo de Admin.
+
+- Mover la opción Administración del Menú al apartado de Almacenamiento en el módulo Admin.  
+
+- En Reporte de Ventas cambia los término de "día" por "jornada", ej: Detalle del día -> Detalle de la Jornada y así sucesivamente.
+
+- El ID Transacción visible en Historial de pago es poco legible (aleatorio), hay alguna forma de que se generen como TR00000001 así ordenadamente y sin comprometer lo de que es un valor único?
+---
+Añadir:
+- Añade un botón de "Reservar Mesa" al lado de Mover pedido para el panel de mesero, al presionarlo puedes seleccionar una mesa(ya sea una individual o fusionada) para escribir un nombre y con esta acción rervarla. Solo puedes reservar mesas libres. Al el mesero presionar en una mesa reservada se liberas automáticamente. Utiliza un amarillento para la reserva y ten en cuenta la vista del admin en cobro de mesas para esta implementación. Una mesa reservada no puede interactuar con nada hasta que cambie a liberada. 
+
+- Añade un Total de vuelto en el excel generado de Historial de pago que sume los valores de la columna Vuelto
+
+- Para el mesero en la opción Para Llevar — Tomar pedido debe haber una opción obligatoria de escribir un nombre para la identificación del pedido tanto para el cocinero como para el mesero al recibir la notificación.  
+
+
+
+Mejorar: 
+- Audita dónde se ven las alertas de inventario. Veo que solo la interfaz de Gráficas y Estadísticas visualiza la alerta amarilla de bajo mínimo y Control de inventario no, deben verse en Control de inventario también.
+
+- Al generar la boleta o factura, si se paga por un ítem que fue marcado como para llevar e Incluir Taper, la boleta o factura debe contabilizar a parte la cantidad de tapers como objetos a parte.
+
+- En Historial de pago al seleccionar un rango de fecha válido y Buscar, se muestran los Pagos y pérdidas del período; ahora, si busco cualquier otro rango de fecha y no le doy a Buscar pero sí a Exportar Excel, se exportan los datos del rango de fecha sin presionar en Buscar, debería exportarse siempre los datos que se muestren después de presionar Buscar.
+
+Quitar:
+- En Control de Almacén quita "Orden" para la creación de categorías, ya no se utilizará, se hará como si no existió sin errores lógicos 
+	
+--- 
+Dudas:
+
+- En reporte de ventas cuál es la diferencia entre Mesas atendidas y Pedidos completado? veo que ambas suman cuando se termina de cobrar un pedido solamente...
+	

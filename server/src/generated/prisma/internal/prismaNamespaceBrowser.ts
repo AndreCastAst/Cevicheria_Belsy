@@ -59,6 +59,7 @@ export const ModelName = {
   OrderItem: 'OrderItem',
   DailyClosure: 'DailyClosure',
   Payment: 'Payment',
+  WebhookLog: 'WebhookLog',
   SupplyCategory: 'SupplyCategory',
   Supply: 'Supply',
   RecipeItem: 'RecipeItem',
@@ -101,6 +102,7 @@ export const MenuItemScalarFieldEnum = {
   price: 'price',
   stockStatus: 'stockStatus',
   isPreparable: 'isPreparable',
+  admitsTaper: 'admitsTaper',
   isActive: 'isActive',
   imageUrl: 'imageUrl',
   categoryId: 'categoryId',
@@ -116,6 +118,7 @@ export const DiningTableScalarFieldEnum = {
   number: 'number',
   status: 'status',
   mergedIntoId: 'mergedIntoId',
+  reservedName: 'reservedName',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -192,6 +195,7 @@ export type DailyClosureScalarFieldEnum = (typeof DailyClosureScalarFieldEnum)[k
 
 export const PaymentScalarFieldEnum = {
   id: 'id',
+  transactionNumber: 'transactionNumber',
   orderId: 'orderId',
   tableId: 'tableId',
   receivedById: 'receivedById',
@@ -212,10 +216,26 @@ export const PaymentScalarFieldEnum = {
   provider: 'provider',
   providerPreferenceId: 'providerPreferenceId',
   providerPaymentId: 'providerPaymentId',
-  pendingItemIds: 'pendingItemIds'
+  pendingItemIds: 'pendingItemIds',
+  rawWebhookPayload: 'rawWebhookPayload',
+  expiresAt: 'expiresAt',
+  refundConfirmedAt: 'refundConfirmedAt',
+  refundConfirmedById: 'refundConfirmedById'
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const WebhookLogScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  headers: 'headers',
+  payload: 'payload',
+  signatureOk: 'signatureOk',
+  receivedAt: 'receivedAt'
+} as const
+
+export type WebhookLogScalarFieldEnum = (typeof WebhookLogScalarFieldEnum)[keyof typeof WebhookLogScalarFieldEnum]
 
 
 export const SupplyCategoryScalarFieldEnum = {
@@ -257,6 +277,7 @@ export type RecipeItemScalarFieldEnum = (typeof RecipeItemScalarFieldEnum)[keyof
 
 export const IncidentScalarFieldEnum = {
   id: 'id',
+  lossNumber: 'lossNumber',
   tableId: 'tableId',
   tableNumber: 'tableNumber',
   orderId: 'orderId',
@@ -296,6 +317,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

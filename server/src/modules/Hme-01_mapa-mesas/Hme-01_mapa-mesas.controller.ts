@@ -11,6 +11,7 @@ async function fetchTablesWithActiveOrder() {
       number: true,
       status: true,
       mergedIntoId: true,
+      reservedName: true,
       mergedInto: { select: { number: true } },
       mergedSources: { select: { id: true, number: true }, orderBy: { number: 'asc' } },
       orders: {
@@ -27,6 +28,7 @@ async function fetchTablesWithActiveOrder() {
       id: t.id,
       number: t.number,
       status: t.status,
+      reservedName: t.reservedName ?? null,
       mergedIntoId: t.mergedIntoId ?? null,
       mergedIntoNumber: t.mergedInto?.number ?? null,
       mergedSourceNumbers: t.mergedSources.map((s) => s.number), // Hme-04: mesas fusionadas en esta
@@ -93,6 +95,12 @@ export async function moveTable(req: Request, res: Response): Promise<void> {
 
     if (!source) { res.status(404).json({ error: 'Mesa origen no encontrada' }); return; }
     if (!target) { res.status(404).json({ error: 'Mesa destino no encontrada' }); return; }
+
+    // Una mesa reservada no admite ninguna interacción hasta liberarse.
+    if (source.status === 'RESERVED' || target.status === 'RESERVED') {
+      res.status(400).json({ error: 'No se puede fusionar una mesa reservada' });
+      return;
+    }
 
     // No se puede fusionar dentro de una mesa que ya está fusionada en otra
     if (target.status === 'MERGED') {
@@ -337,6 +345,105 @@ export async function getTableActiveItems(req: Request, res: Response): Promise<
       })),
     );
     res.json({ items });
+  } catch {
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+}
+
+// ─── Reserva de mesas ──────────────────────────────────────────────────────────
+// Observaciones.txt: el mesero puede reservar una mesa libre (individual o
+// fusionada) con un nombre. Una mesa reservada no admite ninguna otra
+// interacción hasta que se libera (con un click, ver releaseTableReservation).
+
+const reserveTableSchema = z.object({
+  name: z.string().trim().min(1, 'El nombre de la reserva es obligatorio').max(100),
+});
+
+// ─── PATCH /api/tables/:tableId/reserve ──────────────────────────────────────
+export async function reserveTable(req: Request, res: Response): Promise<void> {
+  try {
+    const tableId = parseInt(req.params['tableId'] as string, 10);
+    if (isNaN(tableId)) {
+      res.status(400).json({ error: 'ID de mesa inválido' });
+      return;
+    }
+    const parsed = reserveTableSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Datos inválidos' });
+      return;
+    }
+
+    const table = await prisma.diningTable.findUnique({
+      where: { id: tableId },
+      include: { mergedSources: { select: { id: true } } },
+    });
+    if (!table) { res.status(404).json({ error: 'Mesa no encontrada' }); return; }
+
+    // Solo se pueden reservar mesas libres: individuales (status FREE) o un
+    // grupo ya fusionado sin pedidos activos (status OCCUPIED, sin cuenta).
+    const groupTableIds = [tableId, ...table.mergedSources.map((s) => s.id)];
+    const activeOrderCount = await prisma.order.count({
+      where: { tableId: { in: groupTableIds }, status: { in: [...MOVABLE_STATUSES] } },
+    });
+    const isFreeStandalone = table.status === 'FREE';
+    const isFreeFusion = table.status === 'OCCUPIED' && table.mergedSources.length > 0 && activeOrderCount === 0;
+    if (!isFreeStandalone && !isFreeFusion) {
+      res.status(400).json({ error: 'Solo se pueden reservar mesas libres' });
+      return;
+    }
+
+    await prisma.diningTable.update({
+      where: { id: tableId },
+      data: { status: 'RESERVED', reservedName: parsed.data.name },
+    });
+
+    await broadcastTablesUpdate();
+
+    res.json({ message: `Mesa ${table.number} reservada`, tableId, reservedName: parsed.data.name });
+  } catch {
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+}
+
+// ─── PATCH /api/tables/:tableId/release-reservation ──────────────────────────
+// El mesero libera la mesa con un click sobre la tarjeta reservada. Si la
+// reserva cubría un grupo fusionado, todas las mesas del grupo quedan libres
+// de forma independiente (la fusión no se conserva tras liberar la reserva).
+export async function releaseTableReservation(req: Request, res: Response): Promise<void> {
+  try {
+    const tableId = parseInt(req.params['tableId'] as string, 10);
+    if (isNaN(tableId)) {
+      res.status(400).json({ error: 'ID de mesa inválido' });
+      return;
+    }
+
+    const table = await prisma.diningTable.findUnique({
+      where: { id: tableId },
+      include: { mergedSources: { select: { id: true } } },
+    });
+    if (!table) { res.status(404).json({ error: 'Mesa no encontrada' }); return; }
+    if (table.status !== 'RESERVED') {
+      res.status(400).json({ error: 'La mesa no está reservada' });
+      return;
+    }
+
+    const sourceIds = table.mergedSources.map((s) => s.id);
+    await prisma.$transaction([
+      prisma.diningTable.update({
+        where: { id: tableId },
+        data: { status: 'FREE', reservedName: null },
+      }),
+      ...(sourceIds.length > 0
+        ? [prisma.diningTable.updateMany({
+            where: { id: { in: sourceIds } },
+            data: { status: 'FREE', mergedIntoId: null },
+          })]
+        : []),
+    ]);
+
+    await broadcastTablesUpdate();
+
+    res.json({ message: `Mesa ${table.number} liberada`, tableId });
   } catch {
     res.status(500).json({ error: 'Error interno del servidor' });
   }
