@@ -1,0 +1,34 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.production
+
+# Prisma
+server/prisma/dev.db
+server/prisma/dev.db-journal
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Generated PDF receipts
+server/receipts/
+
+# Runtime-uploaded images (menu item photos) — no se versionan
+server/uploads/
+
+# TestSprite temp artifacts
+testsprite_tests/tmp/
+
+# Working documents at repo root
+/*.docx
+/Detalles.txt

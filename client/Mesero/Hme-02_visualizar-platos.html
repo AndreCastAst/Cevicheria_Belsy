@@ -1,0 +1,137 @@
+﻿<!DOCTYPE html><html lang="es"><head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Cevicheria Belsy - Carta / Tomar Pedido</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="../css/estilos.css" rel="stylesheet">
+    <style>
+        #pane-pedido { display: none; flex-direction: column; }
+        @media (min-width: 768px) { #pane-pedido { display: flex; } }
+        #pane-pedido.mobile-show { display: flex; }
+        @media (max-width: 767px) { #pane-carta.mobile-hide { display: none; } }
+    </style>
+    <script src="../js/tailwind-config.js"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+    <script src="../Login/js/auth.js"></script>
+    <script src="../js/waiter-notifications.js"></script>
+</head>
+<body class="bg-background text-on-background h-screen overflow-hidden flex flex-col antialiased">
+    <!-- TopNavBar -->
+    <header class="flex justify-between items-center w-full px-4 md:px-margin py-2 md:py-4 h-touch-target-min bg-surface shadow-sm flex-shrink-0 relative z-10">
+        <div class="flex items-center gap-2 md:gap-4 min-w-0">
+            <button id="btn-back" class="flex items-center gap-1 md:gap-2 text-on-surface-variant hover:bg-surface-container-high transition-colors px-2 md:px-4 py-2 rounded-lg h-touch-target-min shrink-0">
+                <span class="material-symbols-outlined">arrow_back</span>
+                <span class="font-label-lg text-label-lg hidden sm:inline">Volver al mapa de mesas</span>
+            </button>
+            <div class="h-6 w-px bg-outline-variant mx-1 md:mx-2 hidden sm:block"></div>
+            <h1 class="font-headline-md text-headline-md text-primary truncate text-sm md:text-[24px]" id="page-title">Mesa — Tomar pedido</h1>
+        </div>
+        <div class="flex items-center gap-2 md:gap-4 shrink-0">
+            <div class="hidden md:flex items-center gap-2 px-4">
+                <span class="font-body-md text-body-md text-on-surface-variant" id="user-label">Mesero</span>
+            </div>
+            <button id="btn-logout" class="font-label-lg text-label-lg text-primary hover:bg-surface-container-high transition-colors h-touch-target-min px-4 rounded-full flex items-center gap-2">
+                <span>Cerrar sesión</span>
+                <span class="material-symbols-outlined">logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Pestañas móvil (solo visible en pantallas pequeñas) -->
+    <div class="md:hidden flex border-b border-surface-variant shrink-0 bg-surface" id="mobile-tabs">
+        <button id="tab-carta" class="flex-1 py-3 font-label-lg text-label-lg text-primary border-b-2 border-primary">Carta</button>
+        <button id="tab-pedido" class="flex-1 py-3 font-label-lg text-label-lg text-on-surface-variant border-b-2 border-transparent flex items-center justify-center gap-2">
+            Pedido
+            <span id="tab-badge" class="hidden bg-primary text-on-primary rounded-full px-2 py-0.5 text-[11px] font-bold leading-none">0</span>
+        </button>
+    </div>
+
+    <div class="flex flex-1 overflow-hidden flex-col md:flex-row">
+        <!-- Panel carta -->
+        <main class="flex-1 flex flex-col bg-surface-container-low overflow-hidden min-h-0" id="pane-carta">
+            <!-- Category Tabs -->
+            <div class="px-4 md:px-margin py-unit flex-shrink-0 bg-surface shadow-sm z-10 overflow-x-auto">
+                <div id="category-tabs" class="flex items-center gap-gutter min-w-max">
+                    <span class="font-label-md text-on-surface-variant px-4 py-3">Cargando categorías...</span>
+                </div>
+            </div>
+            <!-- Menu Items Grid -->
+            <div class="flex-1 overflow-y-auto p-4 md:p-margin">
+                <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-gutter">
+                </div>
+            </div>
+        </main>
+
+        <!-- Panel pedido (sidebar) -->
+        <aside class="w-full md:w-96 bg-surface shadow-[-4px_0_15px_-3px_rgba(0,0,0,0.05)] z-20 flex-col border-l border-surface-variant flex-1 md:flex-none" id="pane-pedido">
+            <div class="p-4 border-b border-surface-variant bg-surface-container-lowest">
+                <h2 class="font-headline-lg text-headline-lg text-on-surface flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">receipt_long</span>
+                    Pedido Actual
+                </h2>
+                <p class="font-body-md text-body-md text-on-surface-variant" id="sidebar-subtitle">Mesa</p>
+                <!-- Nombre obligatorio para identificar el pedido "Para llevar" (cocina y mesero lo ven en las notas del pedido) -->
+                <div id="takeaway-name-wrap" class="mt-3 hidden">
+                    <label class="font-label-md text-label-md text-on-surface flex items-center gap-1 mb-1" for="takeaway-name">
+                        <span class="material-symbols-outlined text-[16px] text-primary">badge</span>
+                        Nombre para identificar el pedido <span class="text-error">*</span>
+                    </label>
+                    <input id="takeaway-name" type="text" required class="w-full text-sm bg-surface-container border border-surface-variant rounded-lg p-2 font-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Ej: Juan, Mesa 5 cel...">
+                </div>
+                <!-- Takeaway toggle (solo para pedidos en mesa) -->
+                <label id="takeaway-toggle-wrap" class="flex items-center gap-2 cursor-pointer group mt-3 p-2 bg-surface-container-low rounded-lg border border-surface-variant hidden">
+                    <div class="relative">
+                        <input id="takeaway-toggle" class="sr-only peer" type="checkbox">
+                        <div class="w-10 h-6 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    </div>
+                    <span class="font-label-md text-label-md text-on-surface flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px]">takeout_dining</span>
+                        Todo el pedido "Para llevar"
+                    </span>
+                </label>
+                <textarea id="order-notes" class="mt-3 w-full text-sm bg-surface-container border border-surface-variant rounded-lg p-2 font-body-md text-on-surface resize-none focus:outline-none focus:ring-1 focus:ring-primary" rows="2" placeholder="Notas del pedido (opcional)..."></textarea>
+            </div>
+
+            <!-- Ítems existentes (mesa ocupada) -->
+            <div id="existing-section" class="hidden flex-shrink-0 border-b border-surface-variant">
+                <div class="px-4 pt-3 pb-1 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary" style="font-size:18px">receipt_long</span>
+                    <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">Ítems del pedido</span>
+                </div>
+                <div id="existing-items-list" class="px-4 pb-3 space-y-1 max-h-44 overflow-y-auto"></div>
+                <div class="px-4 pt-2 pb-2 flex items-center gap-2 border-t border-dashed border-outline-variant">
+                    <span class="material-symbols-outlined text-primary" style="font-size:18px">add_circle</span>
+                    <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">Nuevos ítems</span>
+                </div>
+            </div>
+
+            <!-- Ítems del carrito -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-3" id="cart-items">
+                <div class="text-center py-8 text-on-surface-variant font-body-md" id="cart-empty">
+                    <span class="material-symbols-outlined text-4xl block mb-2">shopping_cart</span>
+                    Ningún ítem agregado aún
+                </div>
+            </div>
+
+            <!-- Totales y acción -->
+            <div class="p-4 border-t border-surface-variant bg-surface-container-lowest">
+                <div class="space-y-2 mb-4">
+                    <div class="flex justify-between text-on-surface-variant font-body-md text-body-md">
+                        <span id="cart-count-label">0 ítems</span>
+                        <span id="cart-subtotal">S/ 0.00</span>
+                    </div>
+                    <div class="flex justify-between text-on-surface font-headline-md text-headline-md text-xl border-t border-surface-variant pt-2">
+                        <span>Total</span>
+                        <span id="cart-total">S/ 0.00</span>
+                    </div>
+                </div>
+                <button id="btn-confirm" class="w-full h-[56px] bg-[#d97706] hover:bg-[#b45309] text-white rounded-xl font-label-lg text-label-lg shadow-md flex items-center justify-center gap-2 transition-all" disabled>
+                    <span class="material-symbols-outlined">send</span>
+                    Confirmar pedido
+                </button>
+            </div>
+        </aside>
+    </div>
+
+<script src="js/Hme-02_visualizar-platos.js"></script>
+</body></html>

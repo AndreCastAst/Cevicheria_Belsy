@@ -1,0 +1,215 @@
+﻿<!DOCTYPE html><html class="light" lang="es"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Cevicheria Belsy - Monitor de Cocina</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#a0f1e6",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "outline": "#757684",
+                        "on-tertiary": "#ffffff",
+                        "on-surface-variant": "#444653",
+                        "on-error-container": "#93000a",
+                        "surface-bright": "#fbf8ff",
+                        "inverse-on-surface": "#f1f0f9",
+                        "tertiary-fixed": "#ffdbce",
+                        "outline-variant": "#c5c5d4",
+                        "on-primary": "#ffffff",
+                        "on-secondary-container": "#0d6f66",
+                        "on-tertiary-container": "#e6835b",
+                        "surface-container-high": "#e4e9ed",
+                        "background": "#f6fafe",
+                        "surface-container": "#eaeef2",
+                        "inverse-surface": "#2f3037",
+                        "surface": "#f6fafe",
+                        "on-surface": "#1a1b22",
+                        "secondary": "#016a61",
+                        "on-background": "#1a1b22",
+                        "on-tertiary-fixed-variant": "#7a300f",
+                        "on-secondary-fixed": "#00201d",
+                        "tertiary-fixed-dim": "#ffb59a",
+                        "primary-fixed": "#dde1ff",
+                        "inverse-primary": "#b8c4ff",
+                        "surface-dim": "#dad9e2",
+                        "primary-container": "#1e40af",
+                        "on-primary-fixed-variant": "#213da0",
+                        "surface-container-lowest": "#ffffff",
+                        "primary": "#00175c",
+                        "error-container": "#ffdad6",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#84d5ca",
+                        "tertiary": "#3e1000",
+                        "on-error": "#ffffff",
+                        "surface-container-highest": "#dfe3e7",
+                        "on-tertiary-fixed": "#370e00",
+                        "on-primary-container": "#7e97fe",
+                        "on-secondary": "#ffffff",
+                        "tertiary-container": "#611e00",
+                        "surface-container-low": "#f0f4f8",
+                        "on-primary-fixed": "#001453",
+                        "surface-tint": "#3d57ba",
+                        "on-secondary-fixed-variant": "#005049",
+                        "surface-variant": "#e3e1ea",
+                        "secondary-container": "#9defe3"
+                    },
+                    "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+                    "spacing": { "touch-target": "48px", "margin": "32px", "container-max": "1280px", "gutter": "24px", "unit": "8px" },
+                    "fontFamily": {
+                        "display-lg": ["Inter"], "label-md": ["Inter"], "body-lg": ["Inter"],
+                        "headline-lg": ["Inter"], "headline-md": ["Inter"], "label-lg": ["Inter"], "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "label-lg": ["14px", {"lineHeight": "20px", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+</script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+<body class="bg-surface-container-low text-on-surface">
+
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin h-touch-target bg-surface border-b border-outline-variant">
+<div class="flex items-center gap-4">
+<span class="font-headline-lg text-headline-md text-primary">Cevichería Belsy</span>
+<div class="h-6 w-[1px] bg-outline-variant mx-2"></div>
+<h1 class="font-headline-md text-headline-md text-on-surface">Monitor de Cocina</h1>
+</div>
+<div class="flex items-center gap-unit">
+<div class="flex items-center gap-2 px-2 text-on-surface-variant">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="font-label-lg text-label-lg">Admin</span>
+</div>
+<button id="logoutBtn" class="font-label-lg text-label-lg text-primary hover:bg-surface-container-high transition-colors h-touch-target-min px-4 rounded-full flex items-center gap-2">
+<span>Cerrar sesión</span>
+<span class="material-symbols-outlined">logout</span>
+</button>
+</div>
+</header>
+
+<!-- Admin Navigation Sidebar -->
+<nav class="fixed top-[48px] left-0 w-64 h-[calc(100vh-48px)] bg-surface border-r border-outline-variant flex flex-col z-40 overflow-y-auto">
+<div class="p-3 flex-1 space-y-4">
+<div class="space-y-0.5">
+<p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Caja</p>
+<a href="Had-01_cobro-mesas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+<span class="font-label-lg text-label-lg">Cobro de Mesas</span>
+</a>
+<a href="Had-03_gestion-usuarios.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">manage_accounts</span>
+<span class="font-label-lg text-label-lg">Gestión de Usuarios</span>
+</a>
+<a href="Had-07_historial-pagos.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+<span class="font-label-lg text-label-lg">Historial de Pagos</span>
+</a>
+</div>
+<div class="space-y-0.5">
+<p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Almacenamiento</p>
+<a href="Had-05_control-almacen.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+<span class="font-label-lg text-label-lg">Control de Almacén</span>
+</a>
+<a href="Had-02_administracion-menu.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">restaurant_menu</span>
+<span class="font-label-lg text-label-lg">Administración del Menú</span>
+</a>
+</div>
+<div class="space-y-0.5">
+<p class="px-3 pt-2 pb-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Reportes</p>
+<a href="Had-04_reportes-ventas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span class="font-label-lg text-label-lg">Reportes de Ventas</span>
+</a>
+<a href="Had-08_graficas-estadisticas.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">query_stats</span>
+<span class="font-label-lg text-label-lg">Gráficas y Estadísticas</span>
+</a>
+<a href="ver_cocina_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors bg-secondary-container text-on-secondary-container">
+<span class="material-symbols-outlined text-[20px]">skillet</span>
+<span class="font-label-lg text-label-lg">Gestión de Cocina</span>
+</a>
+<a href="ver_mapa_mesas_admin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-on-surface-variant hover:bg-surface-container-highest">
+<span class="material-symbols-outlined text-[20px]">table_restaurant</span>
+<span class="font-label-lg text-label-lg">Mapa de Mesas</span>
+</a>
+</div>
+</div>
+</nav>
+
+<!-- Main: Kanban de cocina (solo lectura) -->
+<main class="ml-64 pt-[48px] h-screen overflow-hidden">
+<div class="h-full p-gutter">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter h-full">
+
+<!-- Columna PENDIENTE -->
+<section class="flex flex-col h-full bg-surface-container rounded-xl overflow-hidden shadow-sm border border-outline-variant/20">
+<header class="bg-primary-container text-on-primary-container p-4 flex justify-between items-center shrink-0">
+<h2 class="font-headline-md text-headline-md flex items-center gap-2">
+<span class="material-symbols-outlined">pending_actions</span>
+PENDIENTE
+</h2>
+<span id="count-pending" class="bg-on-primary-container text-primary-container font-label-lg text-label-lg px-3 py-1 rounded-full">0</span>
+</header>
+<div class="flex-1 overflow-y-auto p-4 space-y-4 bg-surface/50" id="col-pending">
+<p class="text-center text-on-surface-variant font-label-md py-4">Sin pedidos pendientes</p>
+</div>
+</section>
+
+<!-- Columna EN PROCESO -->
+<section class="flex flex-col h-full bg-surface-container rounded-xl overflow-hidden shadow-sm border border-outline-variant/20">
+<header class="bg-tertiary-container text-on-tertiary-container p-4 flex justify-between items-center shrink-0">
+<h2 class="font-headline-md text-headline-md flex items-center gap-2">
+<span class="material-symbols-outlined">skillet</span>
+EN PROCESO
+</h2>
+<span id="count-inprogress" class="bg-on-tertiary-container text-tertiary-container font-label-lg text-label-lg px-3 py-1 rounded-full">0</span>
+</header>
+<div class="flex-1 overflow-y-auto p-4 space-y-4 bg-surface/50" id="col-inprogress">
+<p class="text-center text-on-surface-variant font-label-md py-4">Sin pedidos en proceso</p>
+</div>
+</section>
+
+<!-- Columna LISTO -->
+<section class="flex flex-col h-full bg-surface-container rounded-xl overflow-hidden shadow-sm border border-outline-variant/20">
+<header class="bg-secondary-container text-on-secondary-container p-4 flex justify-between items-center shrink-0">
+<h2 class="font-headline-md text-headline-md flex items-center gap-2">
+<span class="material-symbols-outlined">room_service</span>
+LISTO
+</h2>
+<span id="count-ready" class="bg-on-secondary-container text-secondary-container font-label-lg text-label-lg px-3 py-1 rounded-full">0</span>
+</header>
+<div class="flex-1 overflow-y-auto p-4 space-y-4 bg-surface/50" id="col-ready">
+<p class="text-center text-on-surface-variant font-label-md py-4">Sin pedidos listos</p>
+</div>
+</section>
+
+</div>
+</div>
+</main>
+
+<script src="../Login/js/auth.js"></script>
+<script src="js/ver_cocina_admin.js"></script>
+</body></html>
+
